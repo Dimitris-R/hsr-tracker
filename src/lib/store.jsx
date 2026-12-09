@@ -60,7 +60,12 @@ export function StoreProvider({ children }) {
 
   // Save every time the data changes.
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    } catch {
+      // Storage can be full or switched off (e.g. some private modes).
+      // The site keeps working; it just can't save until that's fixed.
+    }
   }, [data])
 
   // Small helpers so pages don't have to copy nested objects by hand.
