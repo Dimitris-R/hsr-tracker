@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------
 import { createContext, useContext, useEffect, useState } from 'react'
 import { BANNERS, DEFAULT_INCOME, JADE_PER_PULL } from './rules'
+import { mergeHistory } from './importer'
 
 const STORAGE_KEY = 'pity-planner:v1'
 
@@ -160,22 +161,13 @@ export function StoreProvider({ children }) {
     },
     // Use the results of a Warp history import.
     // Older imported 5★ (from before HoYoverse's ~6 month window) are kept.
-    applyImport({ pity, history, uid, totals }, { removeManual }) {
-      setData((d) => {
-        const newIds = new Set(history.map((h) => h.id))
-        const kept = d.history.filter((h) => {
-          if (newIds.has(h.id)) return false
-          if (!h.imported && removeManual) return false
-          return true
-        })
-        const merged = [...history, ...kept].sort((a, b) => b.date.localeCompare(a.date))
-        return {
-          ...d,
-          pity,
-          history: merged,
-          lastImport: { date: new Date().toISOString(), uid, totals },
-        }
-      })
+    applyImport({ pity, history, uid, totals, state }, { removeManual }) {
+      setData((d) => ({
+        ...d,
+        pity,
+        history: mergeHistory(d.history, history, { removeManual }),
+        lastImport: { date: new Date().toISOString(), uid, totals, state },
+      }))
     },
     replaceAll(newData) {
       setData(mergeDefaults(newData))

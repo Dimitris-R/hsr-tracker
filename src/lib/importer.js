@@ -4,7 +4,7 @@
 // 2. Ask our /api/warp-log relay for every page of every Warp type.
 // 3. Work out pity, 50/50 guarantee and 5★ history from the results.
 // ---------------------------------------------------------------
-import { BANNERS, FOUR_STAR_PITY, GACHA_TYPES, STANDARD_FIVE_STARS } from './rules'
+import { BANNERS, FOUR_STAR_PITY, GACHA_TYPES, STANDARD_FIVE_STARS } from './rules.js'
 
 // Turns the pasted link into the pieces the relay needs.
 // Throws an Error with a friendly message if the link looks wrong.
@@ -117,29 +117,58 @@ export async function fetchAllWarps(link, onProgress, signal) {
   return results
 }
 
+// Warp ids are big numbers stored as text; they go up over time.
+const newerThan = (id, lastId) => BigInt(id) > BigInt(lastId)
+
 // Turn the raw Warp lists into pity numbers and 5★ history.
-// `current` is the user's saved data, used when the history is too
-// short to know something (HoYoverse only keeps about 6 months).
+//
+// Repeat imports: after each import we save a small "snapshot" per Warp
+// type (the newest Warp id seen, plus pity at that moment). Next time,
+// only Warps NEWER than that id are counted, starting from the snapshot.
+// So pulls that show up in both imports are never counted twice, and
+// pity stays right even after HoYoverse drops pulls older than ~6 months.
 export function analyseWarps(results, current) {
   const pity = structuredClone(current.pity)
   const history = []
   const notes = []
   const totals = {}
-  let uid = null
+  const state = {}
+
+  // Which account is this? (every Warp record carries its UID)
+  const firstWarp = Object.values(results).flat()[0]
+  const uid = firstWarp?.uid ?? null
+
+  // Use the last import's snapshot only if it's the same account.
+  const last = current.lastImport
+  const sameAccount = last?.state && (!last.uid || !uid || last.uid === uid)
+  const snapshots = sameAccount ? last.state : {}
+  if (last?.state && !sameAccount) {
+    notes.push(`This is a different account (UID ${uid}) from your last import, so everything was counted from scratch.`)
+  }
+  // HoYoverse keeps about 6 months. If the last import is older than ~5
+  // months, some pulls since then may already be gone.
+  const longAgo = last?.date && Date.now() - new Date(last.date).getTime() > 150 * 24 * 60 * 60 * 1000
 
   for (const { type, banner, label } of GACHA_TYPES) {
     // API gives newest first; we walk oldest to newest.
-    const warps = [...(results[type] ?? [])].reverse()
-    totals[banner] = warps.length
-    if (!warps.length) continue
-    uid = uid || warps[0].uid
+    const all = [...(results[type] ?? [])].reverse()
+    const snap = snapshots[type]
+    totals[banner] = all.length
+
+    // Only the Warps we haven't counted before.
+    const warps = snap ? all.filter((w) => newerThan(w.id, snap.lastId)) : all
+    if (snap && longAgo && all.length && newerThan(all[0].id, snap.lastId)) {
+      notes.push(
+        `It's been a while since your last import, so some ${label} pulls expired on HoYoverse's side before we could count them. Pity there may be a bit low.`,
+      )
+    }
 
     const tracked = BANNERS[banner] // only character / lightcone / standard
     const pool = STANDARD_FIVE_STARS[banner] // only for event banners
-    let p5 = 0
-    let p4 = 0
-    let guaranteed = null // unknown until we see a 5★
-    let sawFive = false
+    let p5 = snap?.pity5 ?? 0
+    let p4 = snap?.pity4 ?? 0
+    let guaranteed = snap ? snap.guaranteed : null // null = unknown so far
+    let sawFive = snap?.sawFive ?? false
 
     for (const w of warps) {
       p5++
@@ -170,15 +199,18 @@ export function analyseWarps(results, current) {
       }
     }
 
-    if (!tracked) continue
+    // Remember where we got to, for next time.
+    const newestId = warps.length ? warps[warps.length - 1].id : snap?.lastId
+    const totalSeen = (snap?.totalSeen ?? 0) + warps.length
+    if (newestId) state[type] = { lastId: newestId, pity5: p5, pity4: p4, guaranteed, sawFive, totalSeen }
+
+    if (!tracked || (!snap && !all.length)) continue
     const next = { ...pity[banner] }
     next.pity5 = Math.min(p5, tracked.hardPity - 1)
     next.pity4 = Math.min(p4, FOUR_STAR_PITY - 1)
-    if (pool) {
-      if (guaranteed !== null) next.guaranteed = guaranteed
-    }
+    if (pool && guaranteed !== null) next.guaranteed = guaranteed
     if (banner === 'standard') {
-      next.totalPulls = Math.max(current.pity.standard.totalPulls, warps.length)
+      next.totalPulls = snap ? totalSeen : Math.max(current.pity.standard.totalPulls, totalSeen)
     }
     if (!sawFive) {
       notes.push(
@@ -189,7 +221,19 @@ export function analyseWarps(results, current) {
   }
 
   history.sort((a, b) => b.date.localeCompare(a.date))
-  return { pity, history, totals, uid, notes }
+  return { pity, history, totals, uid, notes, state }
+}
+
+// Combine newly imported 5★ with the ones already saved.
+// The same Warp (same id) is only ever kept once.
+export function mergeHistory(existing, imported, { removeManual }) {
+  const byId = new Map()
+  for (const h of existing) {
+    if (!h.imported && removeManual) continue
+    byId.set(h.id, h)
+  }
+  for (const h of imported) byId.set(h.id, h)
+  return [...byId.values()].sort((a, b) => b.date.localeCompare(a.date))
 }
 
 // "2026-11-20 18:04:12" -> ISO string. The time is in the server's

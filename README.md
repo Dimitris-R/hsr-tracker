@@ -43,6 +43,7 @@ While `npm run dev` is running, every time you save a file the browser updates b
 | `npm run dev`     | Runs the site locally while you work on it.                          |
 | `npm run build`   | Makes the final website files in the `dist` folder, ready to host.   |
 | `npm run preview` | Opens the built `dist` version so you can check it before deploying. |
+| `npm test`        | Runs the automated checks for Warp import (in the `tests` folder).   |
 
 ---
 
@@ -111,6 +112,7 @@ Good to know:
 - The link works like a temporary password for your Warp history. Don't share it. The site never saves it.
 - Links expire after about a day. Repeat the steps to get a new one.
 - HoYoverse only keeps about 6 months of history. Import every few months; 5★ you imported before stay saved.
+- Importing again is safe. The site remembers the newest Warp it has counted, so pulls that appear in two imports are never counted twice.
 - The script ([public/get-warp-link.ps1](public/get-warp-link.ps1)) only reads the game's log and web cache to find the link and copies it to your clipboard.
 
 ### How it works (for developers)
