@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import { GACHA_TYPES, bannerLabel } from '../lib/rules'
 import { analyseWarps, fetchAllWarps, parseWarpLink } from '../lib/importer'
 import { PageHeader, StarIcon, Toggle } from '../components/ui'
+import FiveStarHistory from '../components/FiveStarHistory'
 
 // Build the one-line PowerShell command for whatever address the site
 // is running on (localhost while developing, or your real website).
@@ -11,7 +12,7 @@ function scriptCommand() {
   return `iwr -useb ${base} | iex`
 }
 
-export default function Import() {
+export default function Import({ onNavigate }) {
   const { data, actions } = useStore()
   const [linkText, setLinkText] = useState('')
   const [status, setStatus] = useState('idle') // idle | loading | review | done | error
@@ -155,6 +156,15 @@ export default function Import() {
               <StarIcon className="mx-auto mb-2 h-8 w-8 text-glow" />
               <h2 className="heading text-xl">Import complete!</h2>
               <p className="mt-1 text-sm text-slate-400">Your pity counters and 5★ history are up to date.</p>
+              <button
+                className="btn-jade btn mt-4"
+                onClick={() => {
+                  onNavigate('pity')
+                  setTimeout(() => document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' }), 400)
+                }}
+              >
+                See my 5★ history
+              </button>
             </div>
           )}
         </div>
@@ -225,16 +235,9 @@ function Review({ result, removeManual, setRemoveManual, onApply, onCancel }) {
       </div>
 
       {history.length > 0 && (
-        <ul className="mt-4 max-h-56 divide-y divide-white/5 overflow-y-auto rounded-xl bg-space-950/40 px-3">
-          {history.map((h) => (
-            <li key={h.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-              <span className="truncate text-slate-100">{h.name}</span>
-              <span className="shrink-0 text-xs text-slate-400">
-                {bannerLabel(h.banner)} · Warp {h.pity}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-5">
+          <FiveStarHistory history={history} scroll />
+        </div>
       )}
 
       {notes.map((n) => (
