@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../lib/store'
-import { BANNERS, FOUR_STAR_PITY } from '../lib/rules'
+import { BANNERS, FOUR_STAR_PITY, bannerLabel } from '../lib/rules'
 import { NumberField, PageHeader, ProgressBar, StarIcon, Toggle } from '../components/ui'
 
 const ACCENT_TEXT = { jade: 'text-jade', blossom: 'text-blossom', glow: 'text-glow' }
@@ -10,7 +10,7 @@ const ACCENT_RING = {
   glow: 'from-glow/20',
 }
 
-export default function Pity() {
+export default function Pity({ onNavigate }) {
   const { data, actions } = useStore()
 
   return (
@@ -19,6 +19,16 @@ export default function Pity() {
         Pity is how many Warps you have done since your last 5★. It carries over between banners of the
         same type, so keep it updated after each Warp session.
       </PageHeader>
+
+      <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-jade/30 bg-gradient-to-r from-jade/10 via-blossom/10 to-transparent p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="font-semibold text-slate-100">Don't want to count by hand?</div>
+          <div className="text-sm text-slate-400">Import your Warp history from the game and these fill in automatically.</div>
+        </div>
+        <button className="btn-jade btn shrink-0" onClick={() => onNavigate('import')}>
+          Import from game
+        </button>
+      </div>
 
       <div className="mb-5 max-w-xl">
         <Toggle
@@ -243,6 +253,7 @@ const RESULT_STYLE = {
   lost: { text: 'Lost', cls: 'border-rose/40 bg-rose/10 text-rose' },
   guaranteed: { text: 'Guaranteed', cls: 'border-jade/40 bg-jade/10 text-jade' },
   standard: { text: 'Standard', cls: 'border-glow/40 bg-glow/10 text-glow' },
+  collab: { text: 'Collab', cls: 'border-blossom/40 bg-blossom/10 text-blossom' },
 }
 
 function History({ history, onRemove }) {
@@ -257,14 +268,14 @@ function History({ history, onRemove }) {
       ) : (
         <ul className="divide-y divide-white/5">
           {history.map((h) => {
-            const style = RESULT_STYLE[h.result]
+            const style = RESULT_STYLE[h.result] ?? RESULT_STYLE.standard
             return (
               <li key={h.id} className="flex items-center gap-3 py-3">
                 <StarIcon className="h-5 w-5 shrink-0 text-jade" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold text-slate-100">{h.name}</div>
                   <div className="text-xs text-slate-400">
-                    {BANNERS[h.banner].short} · Warp {h.pity} · {new Date(h.date).toLocaleDateString()}
+                    {bannerLabel(h.banner)} · Warp {h.pity} · {new Date(h.date).toLocaleDateString()}
                   </div>
                 </div>
                 <span className={`chip ${style.cls}`}>{style.text}</span>

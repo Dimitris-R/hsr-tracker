@@ -38,8 +38,8 @@ export default function Overview({ onNavigate }) {
             <button className="btn-jade btn" onClick={() => onNavigate(isNew ? 'stash' : 'planner')}>
               {isNew ? 'Enter your stash' : 'Open planner'}
             </button>
-            <button className="btn-ghost btn" onClick={() => onNavigate('pity')}>
-              Log Warps
+            <button className="btn-ghost btn" onClick={() => onNavigate(isNew ? 'import' : 'pity')}>
+              {isNew ? 'Import from game' : 'Log Warps'}
             </button>
           </div>
         </div>

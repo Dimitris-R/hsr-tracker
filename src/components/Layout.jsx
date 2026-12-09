@@ -15,6 +15,9 @@ const ICONS = {
   planner: (
     <path d="M4 6h16v14H4Z M4 10h16 M8 3v5 M16 3v5 M8 14h3 M8 17h6" />
   ),
+  import: (
+    <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+  ),
   settings: (
     <path d="M4 7c0-2 3.6-3 8-3s8 1 8 3-3.6 3-8 3-8-1-8-3Zm0 0v10c0 2 3.6 3 8 3s8-1 8-3V7M4 12c0 2 3.6 3 8 3s8-1 8-3" />
   ),
@@ -52,7 +55,7 @@ export default function Layout({ page, onNavigate, children }) {
               <button
                 key={p.id}
                 onClick={() => onNavigate(p.id)}
-                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
                   page === p.id
                     ? 'bg-gradient-to-r from-jade via-[#c7b8ff] to-blossom text-space-950 shadow shadow-blossom/30'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -77,12 +80,12 @@ export default function Layout({ page, onNavigate, children }) {
 
       {/* Phone navigation, stuck to the bottom of the screen */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-space-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5">
+        <div className="mx-auto grid max-w-lg grid-cols-6">
           {PAGES.map((p) => (
             <button
               key={p.id}
               onClick={() => onNavigate(p.id)}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition ${
+              className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold transition ${
                 page === p.id ? 'text-jade' : 'text-slate-400'
               }`}
             >

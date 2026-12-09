@@ -81,3 +81,41 @@ export const DAILY_TRAINING_JADE = 60
 export const SUPPLY_PASS_JADE = 90
 export const BATTLE_PASS_JADE = 690
 export const BATTLE_PASS_PASSES = 4
+
+// Names shown for every Warp type, including ones we don't keep pity for.
+// (Imported history can contain Departure and Collaboration Warps.)
+export const BANNER_LABELS = {
+  character: 'Character',
+  lightcone: 'Light Cone',
+  standard: 'Standard',
+  departure: 'Departure',
+  'collab-character': 'Collab Character',
+  'collab-lightcone': 'Collab Light Cone',
+}
+export const bannerLabel = (id) => BANNER_LABELS[id] ?? id
+
+// The game's own number for each Warp type, and where it goes here.
+export const GACHA_TYPES = [
+  { type: '11', banner: 'character', label: 'Character Event Warp' },
+  { type: '12', banner: 'lightcone', label: 'Light Cone Event Warp' },
+  { type: '1', banner: 'standard', label: 'Stellar Warp' },
+  { type: '2', banner: 'departure', label: 'Departure Warp' },
+  { type: '21', banner: 'collab-character', label: 'Collaboration Character Warp' },
+  { type: '22', banner: 'collab-lightcone', label: 'Collaboration Light Cone Warp' },
+]
+
+// 5★ that can appear when you lose the 50/50 (or 75/25).
+// If you pull one of these on an event banner, the next 5★ is guaranteed.
+// Update these lists if the game adds new standard 5★.
+export const STANDARD_FIVE_STARS = {
+  character: ['Himeko', 'Welt', 'Bronya', 'Gepard', 'Clara', 'Yanqing', 'Bailu'],
+  lightcone: [
+    'Night on the Milky Way',
+    'In the Name of the World',
+    "But the Battle Isn't Over",
+    'Moment of Victory',
+    'Something Irreplaceable',
+    'Sleep Like the Dead',
+    'Time Waits for No One',
+  ],
+}

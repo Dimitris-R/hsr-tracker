@@ -20,6 +20,7 @@ export const DEFAULT_DATA = {
   income: DEFAULT_INCOME,
   plans: [], // upcoming banners you are saving for
   settings: { spendOnPull: true },
+  lastImport: null, // { date, uid, totals } after a Warp history import
 }
 
 // Load saved data, and fill in anything missing with defaults
@@ -156,6 +157,25 @@ export function StoreProvider({ children }) {
     },
     removePlan(id) {
       setData((d) => ({ ...d, plans: d.plans.filter((p) => p.id !== id) }))
+    },
+    // Use the results of a Warp history import.
+    // Older imported 5★ (from before HoYoverse's ~6 month window) are kept.
+    applyImport({ pity, history, uid, totals }, { removeManual }) {
+      setData((d) => {
+        const newIds = new Set(history.map((h) => h.id))
+        const kept = d.history.filter((h) => {
+          if (newIds.has(h.id)) return false
+          if (!h.imported && removeManual) return false
+          return true
+        })
+        const merged = [...history, ...kept].sort((a, b) => b.date.localeCompare(a.date))
+        return {
+          ...d,
+          pity,
+          history: merged,
+          lastImport: { date: new Date().toISOString(), uid, totals },
+        }
+      })
     },
     replaceAll(newData) {
       setData(mergeDefaults(newData))
