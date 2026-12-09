@@ -5,6 +5,7 @@ A fan-made website for **Honkai: Star Rail** players to:
 - **Track your stash:** Stellar Jade, Star Rail Special Passes and Star Rail Passes, with your total Warps worked out for you.
 - **Track pity** on the Character, Light Cone and Standard banners, including whether your next 5★ is guaranteed (50/50 and 75/25) and your progress to the free standard selector at 300 Warps.
 - **Plan ahead:** add an upcoming banner and a date, and the planner estimates how many Warps you will have by then and your chance of getting it.
+- **Import your Warp history** straight from the game (Windows), so pity, 50/50 guarantee and 5★ history fill in automatically.
 - **Back up your data** to a file and restore it on another device.
 
 Everything is saved in your browser (localStorage). There is no account and no server.
@@ -50,7 +51,9 @@ While `npm run dev` is running, every time you save a file the browser updates b
 ```
 hsr-tracker/
 ├─ index.html              The single HTML page. React fills it in.
-├─ public/                 Files copied as-is (the little star favicon).
+├─ api/
+│  └─ warp-log.js          Tiny relay to HoYoverse used by Warp import.
+├─ public/                 Files copied as-is (favicon, get-warp-link.ps1 script).
 ├─ src/
 │  ├─ main.jsx             Starting point. Loads the app and the styles.
 │  ├─ App.jsx              Picks which page to show.
@@ -64,15 +67,17 @@ hsr-tracker/
 │  │  ├─ Resources.jsx     "Stash" page: jade and passes.
 │  │  ├─ Pity.jsx          Pity counters and 5★ history.
 │  │  ├─ Planner.jsx       Banner planner and income settings.
+│  │  ├─ Import.jsx        Warp history import and its step-by-step guide.
 │  │  └─ Settings.jsx      "Data" page: backup, restore, reset.
 │  └─ lib/
 │     ├─ rules.js          Game numbers (pity, rates, income). Edit here if the game changes.
 │     ├─ store.jsx         Saves and loads your data in the browser.
-│     └─ planner.js        Maths for the planner.
+│     ├─ planner.js        Maths for the planner.
+│     └─ importer.js       Reads your Warp link and works out pity from your history.
 └─ package.json            Project name, commands, and the packages it uses.
 ```
 
-**Tools used:** [React](https://react.dev) for the pages, [Vite](https://vite.dev) to run and build them, and [Tailwind CSS](https://tailwindcss.com) for styling. Tailwind styles are the short class names like `rounded-xl` or `text-gold` you see in the `.jsx` files.
+**Tools used:** [React](https://react.dev) for the pages, [Vite](https://vite.dev) to run and build them, and [Tailwind CSS](https://tailwindcss.com) for styling. Tailwind styles are the short class names like `rounded-xl` or `text-jade` you see in the `.jsx` files.
 
 ---
 
@@ -93,18 +98,48 @@ All of these live in `src/lib/rules.js`.
 
 ---
 
+## Importing your Warp history (user guide)
+
+The game doesn't let other sites look up pulls by UID. Instead, when you open your Warp history in game, it saves a temporary private link on your PC. Pity Planner reads your history through that link.
+
+1. **Open your history in the game.** Start Honkai: Star Rail on your Windows PC, open **Warp**, click **View Details** and wait for the list to load.
+2. **Get the link.** On the site's **Import** page, click **Copy command**. Press the Windows key, type `PowerShell`, press Enter, paste the command (right-click) and press Enter. You'll see "Warp link copied to your clipboard!"
+3. **Import.** Back on the Import page, paste the link (Ctrl + V) and click **Import my Warps**. Check the summary and click **Save to my tracker**.
+
+Good to know:
+
+- The link works like a temporary password for your Warp history. Don't share it. The site never saves it.
+- Links expire after about a day. Repeat the steps to get a new one.
+- HoYoverse only keeps about 6 months of history. Import every few months; 5★ you imported before stay saved.
+- The script ([public/get-warp-link.ps1](public/get-warp-link.ps1)) only reads the game's log and web cache to find the link and copies it to your clipboard.
+
+### How it works (for developers)
+
+```
+Browser ──POST /api/warp-log──▶ api/warp-log.js ──▶ HoYoverse warp log API
+```
+
+Browsers block websites from calling HoYoverse directly (CORS), so a tiny relay in `api/warp-log.js` makes each call. It only talks to HoYoverse's two warp log servers, takes the authkey in the request body (so it never shows up in web logs), and never stores or prints it.
+
+- With `npm run dev` the relay runs automatically inside Vite (see `vite.config.js`).
+- On **Vercel**, any file in the `api` folder becomes a serverless function automatically.
+- **GitHub Pages can't run the relay**, so use Vercel if you want import to work online.
+
+The import logic lives in `src/lib/importer.js`. The list of standard 5★ used to detect a lost 50/50 is in `src/lib/rules.js`.
+
+---
+
 ## Putting it online later (free)
 
 Because there is no server, the built `dist` folder can be hosted for free:
 
-- **Vercel:** sign in with GitHub, import this repository, and click Deploy. It detects Vite by itself.
-- **GitHub Pages:** the project is already set up with relative paths (`base: './'` in `vite.config.js`), so the `dist` folder works from any address. A GitHub Actions workflow can build and publish it automatically.
+- **Vercel (recommended):** go to vercel.com and sign up with your GitHub account (free "Hobby" plan). Click **Add New → Project**, pick `hsr-tracker` and click **Deploy**. It detects Vite and the `api` folder by itself. Every time you merge to `main`, Vercel updates the site.
+- **GitHub Pages:** works for everything except Warp import. The project is already set up with relative paths (`base: './'` in `vite.config.js`), so the `dist` folder works from any address. A GitHub Actions workflow can build and publish it automatically.
 
 ---
 
 ## Ideas for next steps
 
 - Show a timeline of upcoming banners and spend Warps across several plans in order.
-- Import Warp history from the game.
 - Charts of jade over time.
 - Light / dark theme switch.

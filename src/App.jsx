@@ -5,6 +5,7 @@ import Resources from './pages/Resources'
 import Pity from './pages/Pity'
 import Planner from './pages/Planner'
 import Settings from './pages/Settings'
+import Import from './pages/Import'
 import { PAGES } from './navigation'
 
 // Which component to show for each page id (see navigation.js).
@@ -13,6 +14,7 @@ const COMPONENTS = {
   stash: Resources,
   pity: Pity,
   planner: Planner,
+  import: Import,
   settings: Settings,
 }
 
