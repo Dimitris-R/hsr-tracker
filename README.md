@@ -2,7 +2,7 @@
 
 A fan-made website for **Honkai: Star Rail** players to:
 
-- **Track your stash:** Stellar Jade, Star Rail Special Passes and Star Rail Passes, with your total Warps worked out for you.
+- **Track your stash:** Stellar Jade, Special Passes and Standard Warps (Star Rail Passes), with your total Warps worked out for you.
 - **Track pity** on the Character, Light Cone and Standard banners, including whether your next 5★ is guaranteed (50/50 and 75/25) and your progress to the free standard selector at 300 Warps.
 - **Plan ahead:** add an upcoming banner and a date, and the planner estimates how many Warps you will have by then and your chance of getting it.
 - **Import your Warp history** straight from the game (Windows), so pity, 50/50 guarantee and 5★ history fill in automatically.

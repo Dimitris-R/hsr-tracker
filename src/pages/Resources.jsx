@@ -1,6 +1,6 @@
 import { useStore } from '../lib/store'
 import { JADE_PER_PULL } from '../lib/rules'
-import { limitedPulls, standardPulls } from '../lib/planner'
+import { limitedPulls } from '../lib/planner'
 import { JadeIcon, NumberField, PageHeader, PassIcon, Stat } from '../components/ui'
 
 // Handy buttons for common amounts you earn in game.
@@ -16,7 +16,6 @@ export default function Resources() {
   const { data, actions } = useStore()
   const r = data.resources
   const limited = limitedPulls(r)
-  const standard = standardPulls(r)
   const leftoverJade = r.jade % JADE_PER_PULL
 
   return (
@@ -74,9 +73,9 @@ export default function Resources() {
           />
           <Stat
             label="Standard Warps"
-            value={standard}
+            value={r.standard}
             accent="text-glow"
-            sub="Star Rail Passes + jade. Use on the Stellar Warp."
+            sub="Your Star Rail Passes. Use on the Stellar Warp (standard banner)."
           />
           <div className="rounded-xl bg-space-950/50 p-3 text-xs text-slate-400">
             <span className="font-semibold text-slate-200">{leftoverJade}</span> jade left over after
@@ -104,8 +103,8 @@ export default function Resources() {
               <PassIcon className="h-6 w-6" color="var(--color-jade)" />
             </span>
             <div>
-              <h2 className="heading text-xl">Star Rail Pass</h2>
-              <p className="text-xs text-slate-400">The blue pass. Only for the standard banner.</p>
+              <h2 className="heading text-xl">Standard Warps</h2>
+              <p className="text-xs text-slate-400">Star Rail Passes, the blue pass. Only for the standard banner.</p>
             </div>
           </div>
           <NumberField id="standard" label="Owned" value={r.standard} onChange={(v) => actions.setResource('standard', v)} />
@@ -115,7 +114,7 @@ export default function Resources() {
           <h2 className="heading mb-2 text-lg">Good to know</h2>
           <ul className="space-y-2 text-slate-400">
             <li>• Passes are used before jade when you log pulls on the Pity page.</li>
-            <li>• You can buy either pass type with jade in game, so jade counts toward both totals.</li>
+            <li>• Jade counts toward Limited Warps. You can also trade jade for Star Rail Passes in game, but it's rarely worth it.</li>
             <li>• Totals here feed into the Planner automatically.</li>
           </ul>
         </section>
