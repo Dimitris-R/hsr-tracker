@@ -8,7 +8,7 @@ import {
   JADE_PER_PULL,
   SUPPLY_PASS_JADE,
 } from '../lib/rules'
-import { daysUntil, limitedPulls, projectIncome, simulate, worstCasePulls } from '../lib/planner'
+import { daysUntil, limitedPulls, projectIncome, pullOdds, worstCasePulls } from '../lib/planner'
 import { NumberField, PageHeader, ProgressBar, StarIcon, Toggle } from '../components/ui'
 
 // Today's date as "YYYY-MM-DD", plus some days.
@@ -163,12 +163,14 @@ function PlanCard({ plan, data, onUpdate, onRemove }) {
   })
   const worst = worstCasePulls(plan.banner, pity, plan.copies)
 
-  // Running thousands of simulated Warp sessions is a bit of work,
-  // so only redo it when something it depends on changes.
-  const sim = useMemo(
-    () => simulate(plan.banner, pity, plan.copies, futurePulls),
-    [plan.banner, pity, plan.copies, futurePulls],
+  // The odds only depend on the banner, your pity and how many copies
+  // you want, so they're only worked out again when one of those changes.
+  // Changing your jade or the date just looks up the answer.
+  const odds = useMemo(
+    () => pullOdds(plan.banner, { pity5: pity.pity5, guaranteed: pity.guaranteed }, plan.copies),
+    [plan.banner, pity.pity5, pity.guaranteed, plan.copies],
   )
+  const sim = { chance: odds.chanceWithin(futurePulls), averagePulls: odds.averagePulls }
 
   const chancePct = Math.round(sim.chance * 100)
   const verdict =

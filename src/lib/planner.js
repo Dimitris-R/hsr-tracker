@@ -9,7 +9,7 @@ import {
   DAILY_TRAINING_JADE,
   JADE_PER_PULL,
   SUPPLY_PASS_JADE,
-} from './rules'
+} from './rules.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -74,40 +74,69 @@ export function worstCasePulls(bannerId, pity, copies) {
 }
 
 // Chance of a 5★ on pull number `n` (1-based) since the last 5★.
-function fiveStarRate(b, n) {
+export function fiveStarRate(b, n) {
   if (n >= b.hardPity) return 1
   if (n < b.softPity) return b.baseRate
   return Math.min(1, b.baseRate + (n - b.softPity + 1) * b.softPityStep)
 }
 
-// Simulate many players with your pity and pulls, and count how
-// many get the copies they want. Returns a number from 0 to 1,
-// plus the average number of pulls it took.
-export function simulate(bannerId, pity, copies, pullsAvailable, runs = 4000) {
-  const b = BANNERS[bannerId]
-  let successes = 0
-  let totalUsed = 0
-  for (let r = 0; r < runs; r++) {
-    let count = pity.pity5
-    let guaranteed = pity.guaranteed
-    let got = 0
-    let used = 0
-    // keep pulling until we get the copies (cap so it always ends)
-    while (got < copies && used < 2000) {
-      used++
-      count++
-      if (Math.random() < fiveStarRate(b, count)) {
-        count = 0
-        if (guaranteed || Math.random() < b.featuredChance) {
-          got++
-          guaranteed = false
-        } else {
-          guaranteed = true
-        }
-      }
-    }
-    if (used <= pullsAvailable) successes++
-    totalUsed += used
+// Chance of the next 5★ landing on exactly the 1st, 2nd, 3rd... pull,
+// starting from `pity` pulls since the last 5★. (Index 0 = 1st pull.)
+function nextFiveStar(b, pity) {
+  const out = []
+  let stillWaiting = 1
+  for (let n = pity + 1; n <= b.hardPity; n++) {
+    const rate = fiveStarRate(b, n)
+    out.push(stillWaiting * rate)
+    stillWaiting *= 1 - rate
   }
-  return { chance: successes / runs, averagePulls: Math.round(totalUsed / runs) }
+  return out
+}
+
+// Combine two "how many pulls" chances: pulls for A, then pulls for B.
+function addPulls(a, b) {
+  const out = new Array(a.length + b.length).fill(0)
+  for (let i = 0; i < a.length; i++) {
+    if (!a[i]) continue
+    for (let j = 0; j < b.length; j++) out[i + j + 1] += a[i] * b[j]
+  }
+  return out
+}
+
+// Chance of getting ONE featured copy on exactly each pull count.
+function featuredCopy(b, pity, guaranteed) {
+  const first = nextFiveStar(b, pity)
+  if (guaranteed) return first
+  // Win the 50/50 straight away, or lose it and pull again (guaranteed).
+  const loseThenWin = addPulls(first, nextFiveStar(b, 0))
+  return loseThenWin.map((p, i) => (first[i] ?? 0) * b.featuredChance + p * (1 - b.featuredChance))
+}
+
+// Exact maths for "how many pulls until I have `copies` featured copies".
+// Returns a function that answers "chance of success with N pulls",
+// plus the average number of pulls needed. This is worked out exactly
+// (no random simulation), so it's fast and gives the same answer every time.
+export function pullOdds(bannerId, pity, copies) {
+  const b = BANNERS[bannerId]
+  let dist = featuredCopy(b, pity.pity5, pity.guaranteed)
+  const nextCopy = featuredCopy(b, 0, false)
+  for (let c = 1; c < copies; c++) dist = addPulls(dist, nextCopy)
+
+  // Running total, so "chance within N pulls" is a quick lookup.
+  const cumulative = []
+  let total = 0
+  let average = 0
+  dist.forEach((p, i) => {
+    total += p
+    average += p * (i + 1)
+    cumulative.push(total)
+  })
+  return {
+    averagePulls: Math.round(average),
+    chanceWithin(pulls) {
+      if (pulls <= 0) return 0
+      if (pulls >= cumulative.length) return 1
+      return Math.min(1, cumulative[pulls - 1])
+    },
+  }
 }

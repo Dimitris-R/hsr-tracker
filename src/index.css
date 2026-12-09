@@ -31,12 +31,22 @@ html {
 
 body {
   @apply min-h-screen font-sans text-slate-200 antialiased;
+}
+
+/* The glowing background lives on a fixed layer behind the page.
+   (Same look as "background-attachment: fixed", but phones don't have
+   to repaint it on every scroll, so scrolling stays smooth.) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(ellipse 80% 50% at 10% -10%, rgb(143 211 255 / 0.20), transparent 60%),
     radial-gradient(ellipse 60% 45% at 100% 5%, rgb(255 159 214 / 0.16), transparent 60%),
     radial-gradient(ellipse 70% 50% at 50% 115%, rgb(255 228 154 / 0.09), transparent 60%),
     linear-gradient(180deg, var(--color-space-900), var(--color-space-950));
-  background-attachment: fixed;
 }
 
 /* ---------- Starfield (pure CSS, no images) ---------- */
