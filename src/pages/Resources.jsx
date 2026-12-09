@@ -29,7 +29,7 @@ export default function Resources() {
         <section className="panel panel-glow lg:col-span-2">
           <div className="mb-4 flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-blossom/15 ring-1 ring-blossom/30">
-              <JadeIcon className="h-6 w-6" />
+              <JadeIcon className="h-8 w-8" />
             </span>
             <div>
               <h2 className="heading text-xl">Stellar Jade</h2>
@@ -67,12 +67,14 @@ export default function Resources() {
         <section className="panel flex flex-col justify-between gap-6 bg-gradient-to-br from-space-700/70 to-space-800/60">
           <Stat
             label="Limited Warps"
+            icon={<PassIcon className="h-4 w-4" kind="special" />}
             value={limited}
             accent="text-jade"
             sub="Special Passes + jade. Use on Character & Light Cone banners."
           />
           <Stat
             label="Standard Warps"
+            icon={<PassIcon className="h-4 w-4" kind="standard" />}
             value={r.standard}
             accent="text-glow"
             sub="Your Star Rail Passes. Use on the Stellar Warp (standard banner)."
@@ -87,11 +89,11 @@ export default function Resources() {
         <section className="panel">
           <div className="mb-4 flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-blossom/10 ring-1 ring-blossom/30">
-              <PassIcon className="h-6 w-6" color="var(--color-blossom)" />
+              <PassIcon className="h-8 w-8" kind="special" />
             </span>
             <div>
               <h2 className="heading text-xl">Star Rail Special Pass</h2>
-              <p className="text-xs text-slate-400">The pink pass. For limited event banners.</p>
+              <p className="text-xs text-slate-400">For limited event banners.</p>
             </div>
           </div>
           <NumberField id="special" label="Owned" value={r.special} onChange={(v) => actions.setResource('special', v)} />
@@ -100,11 +102,11 @@ export default function Resources() {
         <section className="panel">
           <div className="mb-4 flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-jade/10 ring-1 ring-jade/30">
-              <PassIcon className="h-6 w-6" color="var(--color-jade)" />
+              <PassIcon className="h-8 w-8" kind="standard" />
             </span>
             <div>
               <h2 className="heading text-xl">Standard Warps</h2>
-              <p className="text-xs text-slate-400">Star Rail Passes, the blue pass. Only for the standard banner.</p>
+              <p className="text-xs text-slate-400">Star Rail Passes. Only for the standard banner.</p>
             </div>
           </div>
           <NumberField id="standard" label="Owned" value={r.standard} onChange={(v) => actions.setResource('standard', v)} />

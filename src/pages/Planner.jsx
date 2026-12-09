@@ -10,7 +10,7 @@ import {
   SUPPLY_PASS_JADE,
 } from '../lib/rules'
 import { daysUntil, limitedPulls, projectIncome, pullOdds, worstCasePulls } from '../lib/planner'
-import { NumberField, PageHeader, ProgressBar, StarIcon, Toggle } from '../components/ui'
+import { JadeIcon, NumberField, PageHeader, PassIcon, ProgressBar, StarIcon, Toggle } from '../components/ui'
 import { BANNERS_CHECKED_ON, plannableBanners } from '../data/banners'
 
 // Today's date as "YYYY-MM-DD", plus some days.
@@ -358,8 +358,11 @@ function IncomeSettings({ income, onChange }) {
       <div className="mb-5 rounded-xl bg-gradient-to-br from-blossom/15 to-transparent p-4 ring-1 ring-blossom/20">
         <div className="text-xs font-semibold tracking-wider text-slate-400 uppercase">About per month</div>
         <div className="font-display text-3xl font-bold text-blossom">~{monthPulls} Warps</div>
-        <div className="text-xs text-slate-400">
-          {month.jade.toLocaleString()} jade + {month.specialPasses} Special Passes
+        <div className="flex flex-wrap items-center gap-x-1 text-xs text-slate-400">
+          <JadeIcon className="h-4 w-4" />
+          {month.jade.toLocaleString()} jade +
+          <PassIcon className="h-4 w-4" kind="special" />
+          {month.specialPasses} Special Passes
         </div>
       </div>
 

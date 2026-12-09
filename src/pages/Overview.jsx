@@ -46,14 +46,14 @@ export default function Overview({ onNavigate }) {
 
       {/* ---------- Resources row ---------- */}
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5">
-        <ResourceTile icon={<JadeIcon className="h-6 w-6" />} label="Stellar Jade" value={r.jade.toLocaleString()} />
+        <ResourceTile icon={<JadeIcon className="h-8 w-8" />} label="Stellar Jade" value={r.jade.toLocaleString()} />
         <ResourceTile
-          icon={<PassIcon className="h-6 w-6" color="var(--color-blossom)" />}
+          icon={<PassIcon className="h-8 w-8" kind="special" />}
           label="Special Passes"
           value={r.special}
         />
         <ResourceTile
-          icon={<PassIcon className="h-6 w-6" color="var(--color-jade)" />}
+          icon={<PassIcon className="h-8 w-8" kind="standard" />}
           label="Standard Warps"
           value={r.standard}
         />
