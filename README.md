@@ -93,6 +93,7 @@ hsr-tracker/
 - 1 Warp = 160 Stellar Jade = 1 pass. Every 10 Warps guarantees a 4★.
 - Pity and the guarantee carry over to the next banner of the same type.
 - Soft pity rates are community estimates. They only affect the "chance" percentage in the planner, not the "100% safe" number.
+- The upcoming banner list in the Planner lives in `src/data/banners.js`. Edit it when a new character is revealed or a version's banners are announced (each field is explained at the top of the file). Ended banners hide themselves. Entries marked `revealed` have estimated dates until the official announcement.
 - Income defaults (60 jade daily, 225 weekly from the Universe modes, 2,700 endgame + 600 maintenance + ~4,000 event jade and 10 Special Passes per patch, 5 Special Passes a month from the shop) are free-to-play estimates cross-checked against several patch breakdowns in December 2026 (sources listed in `src/lib/rules.js`). They can be changed, or reset to these values, on the Planner page.
 
 All of these live in `src/lib/rules.js`.
