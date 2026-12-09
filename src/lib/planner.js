@@ -51,6 +51,7 @@ export function projectIncome(income, days) {
   )
   const specialPasses = Math.floor(
     income.monthlySpecialPasses * monthResets(days) +
+      (income.patchEventPasses ?? 0) * patches +
       (income.battlePass ? BATTLE_PASS_PASSES * patches : 0),
   )
   return { jade, specialPasses }

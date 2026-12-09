@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import {
   BANNERS,
   BATTLE_PASS_JADE,
+  DEFAULT_INCOME,
   BATTLE_PASS_PASSES,
   DAILY_TRAINING_JADE,
   JADE_PER_PULL,
@@ -267,7 +268,8 @@ function IncomeSettings({ income, onChange }) {
     <aside className="panel h-fit lg:sticky lg:top-24">
       <h2 className="heading text-xl">Income settings</h2>
       <p className="mt-1 mb-4 text-sm text-slate-400">
-        Rough free-to-play estimates. Change them to match how you play.
+        Free-to-play estimates, cross-checked against several patch breakdowns (Dec 2026). Change them to match
+        how you play.
       </p>
 
       <div className="mb-5 rounded-xl bg-gradient-to-br from-blossom/15 to-transparent p-4 ring-1 ring-blossom/20">
@@ -316,6 +318,11 @@ function IncomeSettings({ income, onChange }) {
           onChange={(v) => onChange({ patchEventJade: v })}
         />
         <NumberField
+          label="Special Passes from events per patch"
+          value={income.patchEventPasses}
+          onChange={(v) => onChange({ patchEventPasses: v })}
+        />
+        <NumberField
           label="Special Passes from shop per month"
           value={income.monthlySpecialPasses}
           onChange={(v) => onChange({ monthlySpecialPasses: v })}
@@ -327,6 +334,13 @@ function IncomeSettings({ income, onChange }) {
           suffix="days"
           onChange={(v) => onChange({ patchLengthDays: v })}
         />
+        <button
+          type="button"
+          className="btn-ghost btn w-full"
+          onClick={() => onChange({ ...DEFAULT_INCOME, supplyPass: income.supplyPass, battlePass: income.battlePass })}
+        >
+          Reset numbers to recommended
+        </button>
       </div>
     </aside>
   )
