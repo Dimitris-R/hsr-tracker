@@ -14,7 +14,7 @@ export default function Settings() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `warp-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `pity-planner-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
     setMessage({ ok: true, text: 'Backup downloaded.' })
@@ -30,7 +30,7 @@ export default function Settings() {
       actions.replaceAll(parsed)
       setMessage({ ok: true, text: 'Backup restored.' })
     } catch {
-      setMessage({ ok: false, text: 'That file does not look like a Warp Ledger backup.' })
+      setMessage({ ok: false, text: 'That file does not look like a Pity Planner backup.' })
     }
     e.target.value = ''
   }

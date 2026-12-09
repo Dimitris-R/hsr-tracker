@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { BANNERS, DEFAULT_INCOME, JADE_PER_PULL } from './rules'
 
-const STORAGE_KEY = 'warp-ledger:v1'
+const STORAGE_KEY = 'pity-planner:v1'
 
 // What a brand-new user starts with.
 export const DEFAULT_DATA = {

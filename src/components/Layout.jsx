@@ -41,7 +41,7 @@ export default function Layout({ page, onNavigate, children }) {
               <StarIcon className="h-5 w-5 text-space-950 transition-transform duration-500 group-hover:rotate-90" />
             </span>
             <span className="text-left leading-tight">
-              <span className="heading block text-lg">Warp Ledger</span>
+              <span className="heading block text-lg">Pity Planner</span>
               <span className="block text-[10px] font-semibold tracking-[0.2em] text-slate-400 uppercase">
                 HSR pull tracker
               </span>

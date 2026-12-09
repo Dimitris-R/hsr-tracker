@@ -1,4 +1,4 @@
-# Warp Ledger: HSR pull tracker
+# Pity Planner: an HSR pull tracker
 
 A fan-made website for **Honkai: Star Rail** players to:
 
