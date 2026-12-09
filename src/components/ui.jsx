@@ -1,3 +1,6 @@
+import jadeUrl from '../assets/icons/stellar-jade.png'
+import specialPassUrl from '../assets/icons/special-pass.png'
+import standardPassUrl from '../assets/icons/standard-pass.png'
 // ---------------------------------------------------------------
 // Small building blocks reused on every page.
 // ---------------------------------------------------------------
@@ -114,10 +117,13 @@ export function ProgressBar({ value, max, color = 'jade', marker, height = 'h-2.
 }
 
 // Big number with a small label above it.
-export function Stat({ label, value, sub, accent = 'text-white' }) {
+export function Stat({ label, value, sub, accent = 'text-white', icon }) {
   return (
     <div>
-      <div className="text-xs font-semibold tracking-wider text-slate-400 uppercase">{label}</div>
+      <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+        {icon}
+        {label}
+      </div>
       <div className={`mt-1 font-display text-3xl font-bold tabular-nums ${accent}`}>{value}</div>
       {sub && <div className="mt-0.5 text-xs text-slate-400">{sub}</div>}
     </div>
@@ -145,12 +151,17 @@ export function StarIcon({ className = 'h-4 w-4' }) {
 }
 
 // Simple pass icon (a ticket shape) in a given colour.
-export function PassIcon({ className = 'h-5 w-5', color = 'currentColor' }) {
+// Star Rail Pass icons (made for Pity Planner).
+// kind 'special' = limited banners, 'standard' = standard banner.
+export function PassIcon({ className = 'h-5 w-5', kind = 'special' }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
-      <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z" />
-      <path d="M12 9.5 12.8 11.2 14.5 12 12.8 12.8 12 14.5 11.2 12.8 9.5 12 11.2 11.2Z" fill={color} stroke="none" />
-    </svg>
+    <img
+      src={kind === 'standard' ? standardPassUrl : specialPassUrl}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      className={`object-contain ${className}`}
+    />
   )
 }
 
@@ -186,11 +197,7 @@ function GemShape({ id }) {
 
 // Small gem icon used next to Stellar Jade amounts.
 export function JadeIcon({ className = 'h-5 w-5' }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-      <GemShape id="jade-icon" />
-    </svg>
-  )
+  return <img src={jadeUrl} alt="" aria-hidden="true" draggable="false" className={`object-contain ${className}`} />
 }
 
 // Site logo: the gem inside a circle filled with jade colours.
