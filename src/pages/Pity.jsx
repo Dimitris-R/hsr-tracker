@@ -256,18 +256,84 @@ const RESULT_STYLE = {
   collab: { text: 'Collab', cls: 'border-blossom/40 bg-blossom/10 text-blossom' },
 }
 
+// Tabs for the 5★ history. "Other" holds Departure and Collab Warps
+// from imports, and only shows up if you have any.
+const HISTORY_TABS = [
+  { id: 'character', label: 'Limited Character', match: (b) => b === 'character' },
+  { id: 'lightcone', label: 'Limited Light Cone', match: (b) => b === 'lightcone' },
+  { id: 'standard', label: 'Standard', match: (b) => b === 'standard' },
+  { id: 'other', label: 'Other', match: (b) => !['character', 'lightcone', 'standard'].includes(b) },
+]
+
 function History({ history, onRemove }) {
+  const [tab, setTab] = useState('character')
+  const tabs = HISTORY_TABS.filter((t) => t.id !== 'other' || history.some((h) => t.match(h.banner)))
+  const current = tabs.find((t) => t.id === tab) ?? tabs[0]
+  const items = history.filter((h) => current.match(h.banner))
+
+  // Small stats for the selected tab.
+  const avgPity = items.length ? Math.round(items.reduce((sum, h) => sum + h.pity, 0) / items.length) : null
+  const flips = items.filter((h) => h.result === 'won' || h.result === 'lost')
+  const wins = flips.filter((h) => h.result === 'won').length
+
   return (
     <section className="panel mt-6">
       <h2 className="heading mb-1 text-xl">5★ History</h2>
-      <p className="mb-4 text-sm text-slate-400">Every 5★ you log appears here, newest first.</p>
-      {history.length === 0 ? (
+      <p className="mb-4 text-sm text-slate-400">Pick a banner to see its 5★, newest first.</p>
+
+      {/* Tab buttons (wrap onto two rows on small phones) */}
+      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+        {tabs.map((t) => {
+          const count = history.filter((h) => t.match(h.banner)).length
+          const active = t.id === current.id
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                active
+                  ? 'bg-gradient-to-r from-jade via-[#c7b8ff] to-blossom text-space-950 shadow shadow-blossom/30'
+                  : 'border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              {t.label}
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                  active ? 'bg-space-950/20' : 'bg-white/10 text-slate-400'
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {items.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-400">
+          <span>
+            Average pity <b className="font-display text-slate-100">{avgPity}</b>
+          </span>
+          {flips.length > 0 && (
+            <span>
+              {current.id === 'lightcone' ? '75/25' : '50/50'} won{' '}
+              <b className="font-display text-slate-100">
+                {wins} of {flips.length}
+              </b>
+            </span>
+          )}
+        </div>
+      )}
+
+      {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">
-          No 5★ logged yet. May the Aeons smile on you.
+          No 5★ on this banner yet. May the Aeons smile on you.
         </div>
       ) : (
         <ul className="divide-y divide-white/5">
-          {history.map((h) => {
+          {items.map((h) => {
             const style = RESULT_STYLE[h.result] ?? RESULT_STYLE.standard
             return (
               <li key={h.id} className="flex items-center gap-3 py-3">
@@ -275,7 +341,8 @@ function History({ history, onRemove }) {
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold text-slate-100">{h.name}</div>
                   <div className="text-xs text-slate-400">
-                    {bannerLabel(h.banner)} · Warp {h.pity} · {new Date(h.date).toLocaleDateString()}
+                    {current.id === 'other' && `${bannerLabel(h.banner)} · `}Warp {h.pity} ·{' '}
+                    {new Date(h.date).toLocaleDateString()}
                   </div>
                 </div>
                 <span className={`chip ${style.cls}`}>{style.text}</span>
