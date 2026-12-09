@@ -4,7 +4,7 @@
 // 2. Ask our /api/warp-log relay for every page of every Warp type.
 // 3. Work out pity, 50/50 guarantee and 5★ history from the results.
 // ---------------------------------------------------------------
-import { BANNERS, FOUR_STAR_PITY, GACHA_TYPES, STANDARD_FIVE_STARS } from './rules.js'
+import { BANNERS, FOUR_STAR_PITY, GACHA_TYPES, LOSS_POOL } from './rules.js'
 
 // Turns the pasted link into the pieces the relay needs.
 // Throws an Error with a friendly message if the link looks wrong.
@@ -120,6 +120,42 @@ export async function fetchAllWarps(link, onProgress, signal) {
 // Warp ids are big numbers stored as text; they go up over time.
 const newerThan = (id, lastId) => BigInt(id) > BigInt(lastId)
 
+// Bump this when the way we label wins and losses changes. Saved
+// snapshots from an older version are ignored, so the next import
+// re-checks every 5★ HoYoverse still has with the new rules.
+export const RULES_VERSION = 2
+
+// Work out the featured (rate-up) 5★ of each banner, keyed by gacha_id.
+// Every banner run has its own gacha_id, so this stays right when old
+// characters get reruns or join the lose pool.
+//  1. A 5★ that is NOT in the lose pool can only be the featured one.
+//  2. A 5★ pulled while guaranteed is always the featured one.
+function findFeatured(warps, pool) {
+  const featured = new Map()
+  for (const w of warps) {
+    if (w.rank_type === '5' && w.gacha_id && !pool.includes(w.name)) featured.set(w.gacha_id, w.name)
+  }
+  // Walk through once to learn from guaranteed pulls too.
+  let guaranteed = false
+  for (const w of warps) {
+    if (w.rank_type !== '5') continue
+    if (guaranteed) {
+      if (w.gacha_id && !featured.has(w.gacha_id)) featured.set(w.gacha_id, w.name)
+      guaranteed = false
+    } else {
+      guaranteed = isLoss(w, featured, pool)
+    }
+  }
+  return featured
+}
+
+// Did this 5★ lose the 50/50? If we know the banner's featured 5★,
+// compare names; otherwise fall back to the lose pool list.
+function isLoss(w, featured, pool) {
+  const f = w.gacha_id && featured.get(w.gacha_id)
+  return f ? w.name !== f : pool.includes(w.name)
+}
+
 // Turn the raw Warp lists into pity numbers and 5★ history.
 //
 // Repeat imports: after each import we save a small "snapshot" per Warp
@@ -142,6 +178,9 @@ export function analyseWarps(results, current) {
   const last = current.lastImport
   const sameAccount = last?.state && (!last.uid || !uid || last.uid === uid)
   const snapshots = sameAccount ? last.state : {}
+
+  // Won/Lost labels the user fixed by hand always win.
+  const overrides = new Map(current.history.filter((h) => h.override).map((h) => [h.id, h.result]))
   if (last?.state && !sameAccount) {
     notes.push(`This is a different account (UID ${uid}) from your last import, so everything was counted from scratch.`)
   }
@@ -152,7 +191,8 @@ export function analyseWarps(results, current) {
   for (const { type, banner, label } of GACHA_TYPES) {
     // API gives newest first; we walk oldest to newest.
     const all = [...(results[type] ?? [])].reverse()
-    const snap = snapshots[type]
+    const snapshot = snapshots[type]
+    const snap = snapshot?.v === RULES_VERSION ? snapshot : null
     totals[banner] = all.length
 
     // Only the Warps we haven't counted before.
@@ -164,7 +204,8 @@ export function analyseWarps(results, current) {
     }
 
     const tracked = BANNERS[banner] // only character / lightcone / standard
-    const pool = STANDARD_FIVE_STARS[banner] // only for event banners
+    const pool = LOSS_POOL[banner] // only for event banners
+    const featured = pool ? findFeatured(all, pool) : null
     let p5 = snap?.pity5 ?? 0
     let p4 = snap?.pity4 ?? 0
     let guaranteed = snap ? snap.guaranteed : null // null = unknown so far
@@ -175,10 +216,10 @@ export function analyseWarps(results, current) {
       p4++
       if (w.rank_type === '5') {
         let result = 'standard'
+        const forced = overrides.get(`warp-${w.id}`)
         if (pool) {
-          const isStandard = pool.includes(w.name)
-          result = guaranteed ? 'guaranteed' : isStandard ? 'lost' : 'won'
-          guaranteed = isStandard
+          result = forced ?? (guaranteed ? 'guaranteed' : isLoss(w, featured, pool) ? 'lost' : 'won')
+          guaranteed = result === 'lost'
         } else if (banner.startsWith('collab')) {
           result = 'collab'
         }
@@ -190,6 +231,7 @@ export function analyseWarps(results, current) {
           result,
           date: toIso(w.time),
           imported: true,
+          ...(forced && pool ? { override: true } : {}),
         })
         p5 = 0
         p4 = 0
@@ -202,7 +244,9 @@ export function analyseWarps(results, current) {
     // Remember where we got to, for next time.
     const newestId = warps.length ? warps[warps.length - 1].id : snap?.lastId
     const totalSeen = (snap?.totalSeen ?? 0) + warps.length
-    if (newestId) state[type] = { lastId: newestId, pity5: p5, pity4: p4, guaranteed, sawFive, totalSeen }
+    if (newestId) {
+      state[type] = { v: RULES_VERSION, lastId: newestId, pity5: p5, pity4: p4, guaranteed, sawFive, totalSeen }
+    }
 
     if (!tracked || (!snap && !all.length)) continue
     const next = { ...pity[banner] }

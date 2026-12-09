@@ -104,11 +104,21 @@ export const GACHA_TYPES = [
   { type: '22', banner: 'collab-lightcone', label: 'Collaboration Light Cone Warp' },
 ]
 
-// 5★ that can appear when you lose the 50/50 (or 75/25).
-// If you pull one of these on an event banner, the next 5★ is guaranteed.
-// Update these lists if the game adds new standard 5★.
-export const STANDARD_FIVE_STARS = {
-  character: ['Himeko', 'Welt', 'Bronya', 'Gepard', 'Clara', 'Yanqing', 'Bailu'],
+// 5★ you can get when you LOSE the 50/50 (or 75/25) on an event banner.
+// If you pull one of these, the next 5★ is guaranteed.
+//
+// Since version 3.2 the game lets you pick which characters are in your
+// "lose" pool (the Celestial Invitation), and some former limited
+// characters were added to it. Add new names here when the game adds more.
+export const LOSS_POOL = {
+  character: [
+    // the original standard 5★
+    'Himeko', 'Welt', 'Bronya', 'Gepard', 'Clara', 'Yanqing', 'Bailu',
+    // added in version 3.2
+    'Seele', 'Blade', 'Fu Xuan',
+    // added in version 4.2
+    'Yunli', 'Silver Wolf', 'Argenti',
+  ],
   lightcone: [
     'Night on the Milky Way',
     'In the Name of the World',

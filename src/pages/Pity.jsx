@@ -53,7 +53,7 @@ export default function Pity({ onNavigate }) {
       <section id="history" className="panel mt-6 scroll-mt-24">
         <h2 className="heading mb-1 text-xl">5★ History</h2>
         <p className="mb-4 text-sm text-slate-400">Pick a banner to see its 5★, newest first.</p>
-        <FiveStarHistory history={data.history} onRemove={actions.removeHistory} />
+        <FiveStarHistory history={data.history} onRemove={actions.removeHistory} onSetResult={actions.setHistoryResult} />
       </section>
     </>
   )
