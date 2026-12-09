@@ -23,7 +23,7 @@ const HISTORY_TABS = [
 // Used on the Pity page and on the import review screen.
 // Pass onRemove to show a delete button on each row, and scroll to keep
 // a long list in a fixed-height box.
-export default function FiveStarHistory({ history, onRemove, scroll = false }) {
+export default function FiveStarHistory({ history, onRemove, onSetResult, scroll = false }) {
   const [tab, setTab] = useState('character')
   const tabs = HISTORY_TABS.filter((t) => t.id !== 'other' || history.some((h) => t.match(h.banner)))
   const current = tabs.find((t) => t.id === tab) ?? tabs[0]
@@ -80,6 +80,9 @@ export default function FiveStarHistory({ history, onRemove, scroll = false }) {
               </b>
             </span>
           )}
+          {flips.length > 0 && onSetResult && (
+            <span className="text-xs text-slate-500">Label wrong? Click Won/Lost to switch it.</span>
+          )}
         </div>
       )}
 
@@ -101,7 +104,17 @@ export default function FiveStarHistory({ history, onRemove, scroll = false }) {
                     {new Date(h.date).toLocaleDateString()}
                   </div>
                 </div>
-                <span className={`chip ${style.cls}`}>{style.text}</span>
+                {onSetResult && (h.result === 'won' || h.result === 'lost') ? (
+                  <button
+                    className={`chip ${style.cls} cursor-pointer transition hover:brightness-125`}
+                    onClick={() => onSetResult(h.id, h.result === 'won' ? 'lost' : 'won')}
+                    title="Wrong? Click to switch between Won and Lost"
+                  >
+                    {style.text} ⇄
+                  </button>
+                ) : (
+                  <span className={`chip ${style.cls}`}>{style.text}</span>
+                )}
                 {onRemove && (
                 <button
                   className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-rose"

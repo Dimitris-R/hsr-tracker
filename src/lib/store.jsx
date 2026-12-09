@@ -135,6 +135,30 @@ export function StoreProvider({ children }) {
         }
       })
     },
+    // Fix a Won/Lost label by hand. If it's the newest 5★ on that banner,
+    // the "next 5★ is guaranteed" switch follows it.
+    setHistoryResult(id, result) {
+      setData((d) => {
+        const entry = d.history.find((h) => h.id === id)
+        if (!entry || !['character', 'lightcone'].includes(entry.banner)) return d
+        const history = d.history.map((h) => (h.id === id ? { ...h, result, override: true } : h))
+        const newest = history
+          .filter((h) => h.banner === entry.banner)
+          .sort((a, b) => b.date.localeCompare(a.date))[0]
+        if (newest.id !== id) return { ...d, history }
+        const guaranteed = result === 'lost'
+        const type = entry.banner === 'character' ? '11' : '12'
+        const snap = d.lastImport?.state?.[type]
+        return {
+          ...d,
+          history,
+          pity: { ...d.pity, [entry.banner]: { ...d.pity[entry.banner], guaranteed } },
+          lastImport: snap
+            ? { ...d.lastImport, state: { ...d.lastImport.state, [type]: { ...snap, guaranteed } } }
+            : d.lastImport,
+        }
+      })
+    },
     removeHistory(id) {
       setData((d) => ({ ...d, history: d.history.filter((h) => h.id !== id) }))
     },

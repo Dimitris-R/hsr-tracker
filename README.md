@@ -127,7 +127,7 @@ Browsers block websites from calling HoYoverse directly (CORS), so a tiny relay 
 - On **Vercel**, any file in the `api` folder becomes a serverless function automatically.
 - **GitHub Pages can't run the relay**, so use Vercel if you want import to work online.
 
-The import logic lives in `src/lib/importer.js`. The list of standard 5★ used to detect a lost 50/50 is in `src/lib/rules.js`.
+The import logic lives in `src/lib/importer.js`. Wins and losses are worked out per banner (`gacha_id`): a 5★ that isn't in the lose pool, or one pulled while guaranteed, marks that banner's featured unit. The lose pool list (`LOSS_POOL` in `src/lib/rules.js`) is the fallback; add names there when the game adds more. Labels can also be fixed by clicking Won/Lost on the Pity page.
 
 ---
 

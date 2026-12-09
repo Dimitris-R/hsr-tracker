@@ -1,7 +1,7 @@
 // Tests for Warp import. Run them with:  npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { analyseWarps, mergeHistory } from '../src/lib/importer.js'
+import { analyseWarps, mergeHistory, RULES_VERSION } from '../src/lib/importer.js'
 
 // ---------- helpers ----------
 
@@ -23,6 +23,7 @@ function makeWarps(n, special = {}, firstId = 1000) {
     uid: '800000001',
     name: special[i]?.[1] ?? 'Three-star thing',
     rank_type: special[i]?.[0] ?? '3',
+    gacha_id: special[i]?.[2] ?? 'banner-1',
     time: '2026-06-01 12:00:00',
   }))
 }
@@ -135,4 +136,75 @@ test('a different account starts from scratch', () => {
   const { result } = importInto(first.data, otherAccount)
   assert.equal(result.pity.character.pity5, 10)
   assert.ok(result.notes.some((n) => n.includes('different account')))
+})
+
+// ---------- 50/50 labels ----------
+
+// Labels of the character 5★, oldest first.
+const labels = (result) =>
+  result.history
+    .filter((h) => h.banner === 'character')
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .map((h) => `${h.name}:${h.result}`)
+
+test('characters added to the lose pool (Blade, Yunli) count as losses', () => {
+  const warps = makeWarps(200, {
+    49: ['5', 'Blade', 'kafka-banner'],
+    79: ['5', 'Kafka', 'kafka-banner'],
+    129: ['5', 'Yunli', 'acheron-banner'],
+    179: ['5', 'Acheron', 'acheron-banner'],
+  })
+  const { result } = importInto(emptyData(), warps)
+  assert.deepEqual(labels(result), ['Blade:lost', 'Kafka:guaranteed', 'Yunli:lost', 'Acheron:guaranteed'])
+})
+
+test('a lose-pool character on their own rerun banner is a win', () => {
+  // Blade's rerun banner: we know Blade is featured because a
+  // guaranteed pull on that banner gave Blade.
+  const warps = makeWarps(200, {
+    49: ['5', 'Clara', 'blade-rerun'],
+    99: ['5', 'Blade', 'blade-rerun'],
+    149: ['5', 'Blade', 'blade-rerun'],
+  })
+  const { result } = importInto(emptyData(), warps)
+  assert.deepEqual(labels(result), ['Clara:lost', 'Blade:guaranteed', 'Blade:won'])
+  assert.equal(result.pity.character.guaranteed, false)
+})
+
+test('losing to a non-featured limited character is spotted by banner', () => {
+  // Two banners run at once; getting the other banner's star is a loss.
+  const warps = makeWarps(100, {
+    9: ['5', 'Castorice', 'castorice-banner'],
+    59: ['5', 'Castorice', 'anaxa-banner'],
+    79: ['5', 'Anaxa', 'anaxa-banner'],
+  })
+  const { result } = importInto(emptyData(), warps)
+  assert.deepEqual(labels(result), ['Castorice:won', 'Castorice:lost', 'Anaxa:guaranteed'])
+})
+
+test('the guarantee follows the corrected labels', () => {
+  const warps = makeWarps(60, { 49: ['5', 'Yunli', 'some-banner'] })
+  const { result } = importInto(emptyData(), warps)
+  assert.equal(result.pity.character.guaranteed, true)
+})
+
+test('a Won/Lost label fixed by hand is kept on the next import', () => {
+  const warps = makeWarps(60, { 49: ['5', 'Mystery', 'banner-x'] })
+  const first = importInto(emptyData(), warps)
+  const fixed = structuredClone(first.data)
+  fixed.history = fixed.history.map((h) => ({ ...h, result: 'lost', override: true }))
+  fixed.lastImport = null // force a full re-check
+  const { result } = importInto(fixed, warps)
+  assert.equal(result.history[0].result, 'lost')
+  assert.equal(result.pity.character.guaranteed, true)
+})
+
+test('snapshots from the old labelling rules are ignored so labels get re-checked', () => {
+  const warps = makeWarps(60, { 49: ['5', 'Blade', 'banner-x'] })
+  const data = emptyData()
+  // An old snapshot (no version) that thinks Blade was a win.
+  data.lastImport = { date: new Date().toISOString(), uid: '800000001', state: { 11: { lastId: '1059', pity5: 10, pity4: 0, guaranteed: false, sawFive: true, totalSeen: 60 } } }
+  const { result } = importInto(data, warps)
+  assert.equal(labels(result)[0], 'Blade:lost')
+  assert.equal(result.state[11].v, RULES_VERSION)
 })
