@@ -1,13 +1,12 @@
 import { useStore } from '../lib/store'
 import { BANNERS } from '../lib/rules'
-import { daysUntil, limitedPulls, projectIncome, standardPulls } from '../lib/planner'
+import { daysUntil, limitedPulls, projectIncome } from '../lib/planner'
 import { JadeIcon, PassIcon, ProgressBar, StarIcon } from '../components/ui'
 
 export default function Overview({ onNavigate }) {
   const { data } = useStore()
   const r = data.resources
   const limited = limitedPulls(r)
-  const standard = standardPulls(r)
 
   // Find the next upcoming plan.
   const nextPlan = [...data.plans]
@@ -46,7 +45,7 @@ export default function Overview({ onNavigate }) {
       </section>
 
       {/* ---------- Resources row ---------- */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5">
         <ResourceTile icon={<JadeIcon className="h-6 w-6" />} label="Stellar Jade" value={r.jade.toLocaleString()} />
         <ResourceTile
           icon={<PassIcon className="h-6 w-6" color="var(--color-blossom)" />}
@@ -55,10 +54,9 @@ export default function Overview({ onNavigate }) {
         />
         <ResourceTile
           icon={<PassIcon className="h-6 w-6" color="var(--color-jade)" />}
-          label="Star Rail Passes"
+          label="Standard Warps"
           value={r.standard}
         />
-        <ResourceTile icon={<StarIcon className="h-5 w-5 text-glow" />} label="Standard Warps" value={standard} />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-3">

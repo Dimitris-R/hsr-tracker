@@ -62,10 +62,6 @@ export function limitedPulls(resources) {
   return resources.special + Math.floor(resources.jade / JADE_PER_PULL)
 }
 
-export function standardPulls(resources) {
-  return resources.standard + Math.floor(resources.jade / JADE_PER_PULL)
-}
-
 // Worst case: how many pulls are needed to be 100% sure of getting
 // `copies` copies of the featured 5★.
 export function worstCasePulls(bannerId, pity, copies) {
