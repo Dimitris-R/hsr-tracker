@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import {
   BANNERS,
   BATTLE_PASS_JADE,
+  DEFAULT_INCOME,
   BATTLE_PASS_PASSES,
   DAILY_TRAINING_JADE,
   JADE_PER_PULL,
@@ -10,6 +11,7 @@ import {
 } from '../lib/rules'
 import { daysUntil, limitedPulls, projectIncome, pullOdds, worstCasePulls } from '../lib/planner'
 import { NumberField, PageHeader, ProgressBar, StarIcon, Toggle } from '../components/ui'
+import { BANNERS_CHECKED_ON, plannableBanners } from '../data/banners'
 
 // Today's date as "YYYY-MM-DD", plus some days.
 function isoDate(addDays = 0) {
@@ -69,18 +71,33 @@ function AddPlan({ onAdd }) {
   const [banner, setBanner] = useState('character')
   const [date, setDate] = useState(isoDate(21))
   const [copies, setCopies] = useState(1)
+  const [picked, setPicked] = useState(null)
   const b = BANNERS[banner]
+  const upcoming = useMemo(() => plannableBanners(), [])
+
+  const pick = (item) => {
+    setPicked(item)
+    setName(item.name)
+    if (item.banner !== banner) setCopies(1)
+    setBanner(item.banner)
+    // Plan for the last day you can pull, but never a day in the past.
+    setDate(item.end < isoDate(0) ? isoDate(0) : item.end)
+  }
 
   const submit = (e) => {
     e.preventDefault()
     onAdd({ name: name.trim() || `Next ${b.short}`, banner, date, copies })
     setName('')
+    setPicked(null)
   }
 
   return (
     <form onSubmit={submit} className="panel panel-glow">
       <h2 className="heading mb-4 text-xl">Add a plan</h2>
       <div className="grid gap-4 sm:grid-cols-2">
+        {upcoming.length > 0 && (
+          <UpcomingPicker items={upcoming} picked={picked} onPick={pick} />
+        )}
         <div className="sm:col-span-2">
           <label className="label" htmlFor="plan-name">
             What do you want?
@@ -88,10 +105,19 @@ function AddPlan({ onAdd }) {
           <input
             id="plan-name"
             className="input"
-            placeholder="e.g. a new character's name"
+            placeholder="Pick one above, or type any name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value)
+              setPicked(null)
+            }}
           />
+          {picked?.status === 'revealed' && (
+            <p className="mt-1.5 text-xs text-glow/90">
+              The end date is an estimate until the official banner announcement. You can change it below.
+            </p>
+          )}
+          {picked?.note && <p className="mt-1 text-xs text-slate-400">{picked.note}</p>}
         </div>
         <div>
           <div className="label">Banner</div>
@@ -147,6 +173,64 @@ function AddPlan({ onAdd }) {
       </div>
       <button className="btn-jade btn mt-5 w-full sm:w-auto">Add plan</button>
     </form>
+  )
+}
+
+const fmtDay = (iso) =>
+  new Date(iso + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+
+// List of current and upcoming banners from src/data/banners.js.
+function UpcomingPicker({ items, picked, onPick }) {
+  const groups = [
+    { key: 'announced', title: 'Announced banners', items: items.filter((i) => i.status === 'announced') },
+    {
+      key: 'revealed',
+      title: 'Revealed, banner dates not official yet',
+      items: items.filter((i) => i.status !== 'announced'),
+    },
+  ].filter((g) => g.items.length > 0)
+
+  return (
+    <div className="sm:col-span-2">
+      <div className="label">Pick a current or upcoming banner</div>
+      <div className="space-y-3">
+        {groups.map((g) => (
+          <div key={g.key}>
+            <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{g.title}</div>
+            <div className="flex flex-wrap gap-2">
+              {g.items.map((item) => {
+                const active = picked === item
+                return (
+                  <button
+                    type="button"
+                    key={`${item.version}-${item.banner}-${item.name}`}
+                    onClick={() => onPick(item)}
+                    title={item.note || undefined}
+                    className={`rounded-xl px-3 py-2 text-left text-sm transition ${
+                      active
+                        ? 'bg-jade/15 text-jade ring-1 ring-jade/50'
+                        : 'bg-white/[0.04] text-slate-200 ring-1 ring-white/10 hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    <span className="block font-semibold">{item.name}</span>
+                    <span className="block text-[11px] text-slate-400">
+                      {item.banner === 'lightcone' ? 'Light Cone' : 'Character'} · {item.version}
+                      {item.phase === 'both' ? '' : ` phase ${item.phase}`}
+                      {item.rerun && <span className="text-blossom"> · rerun</span>} · until {fmtDay(item.end)}
+                      {item.status !== 'announced' && '?'}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        List checked against official announcements on {fmtDay(BANNERS_CHECKED_ON)}
+        {', ' + BANNERS_CHECKED_ON.slice(0, 4)}.
+      </p>
+    </div>
   )
 }
 
@@ -267,7 +351,8 @@ function IncomeSettings({ income, onChange }) {
     <aside className="panel h-fit lg:sticky lg:top-24">
       <h2 className="heading text-xl">Income settings</h2>
       <p className="mt-1 mb-4 text-sm text-slate-400">
-        Rough free-to-play estimates. Change them to match how you play.
+        Free-to-play estimates, cross-checked against several patch breakdowns (Dec 2026). Change them to match
+        how you play.
       </p>
 
       <div className="mb-5 rounded-xl bg-gradient-to-br from-blossom/15 to-transparent p-4 ring-1 ring-blossom/20">
@@ -316,6 +401,11 @@ function IncomeSettings({ income, onChange }) {
           onChange={(v) => onChange({ patchEventJade: v })}
         />
         <NumberField
+          label="Special Passes from events per patch"
+          value={income.patchEventPasses}
+          onChange={(v) => onChange({ patchEventPasses: v })}
+        />
+        <NumberField
           label="Special Passes from shop per month"
           value={income.monthlySpecialPasses}
           onChange={(v) => onChange({ monthlySpecialPasses: v })}
@@ -327,6 +417,13 @@ function IncomeSettings({ income, onChange }) {
           suffix="days"
           onChange={(v) => onChange({ patchLengthDays: v })}
         />
+        <button
+          type="button"
+          className="btn-ghost btn w-full"
+          onClick={() => onChange({ ...DEFAULT_INCOME, supplyPass: income.supplyPass, battlePass: income.battlePass })}
+        >
+          Reset numbers to recommended
+        </button>
       </div>
     </aside>
   )

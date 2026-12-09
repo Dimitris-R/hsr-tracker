@@ -64,22 +64,42 @@ export const BANNERS = {
 // Every 10 pulls guarantees at least one 4★.
 export const FOUR_STAR_PITY = 10
 
-// Default income assumptions for the planner. These are estimates
-// for a free-to-play player and can be changed on the Planner page.
+// Default income assumptions for the planner: a free-to-play player
+// in a normal 6-week patch. Everyone can change them on the Planner page.
+//
+// Cross-checked in December 2026 against several patch breakdowns
+// (Game8, HostedGG F2P income guide (Jul 2026), EnjoyGM 4.7 pull count,
+// Wotpack 4.4 jade count, AllThingsHow 4.5 jade count):
+//  - Daily Training 60/day, Express Supply Pass 90/day: all sources agree.
+//  - Weekly Universe (Divergent Universe / Currency Wars) 225/week:
+//    EnjoyGM lists 1,125 for 5 weekly resets (= 225 each).
+//  - Endgame (Memory of Chaos, Pure Fiction, Apocalyptic Shadow):
+//    2,700 per patch (EnjoyGM 4.7 and Wotpack 4.4 both say 2,700).
+//  - Maintenance compensation: 600 per patch (Wotpack, AllThingsHow).
+//  - Shop (Embers) reset: 5 Special Passes a month (EnjoyGM, AllThingsHow).
+//  - Login / anniversary events: usually 10 Special Passes per patch
+//    (AllThingsHow 4.5, EnjoyGM 4.7 lists 20 in a big patch).
+//  - Events, story, exploration, achievements, livestream codes: sources
+//    range from ~4,500 to ~9,000 per patch, but bigger numbers include
+//    one-off extras (e.g. a 4,000 jade Currency Wars update), so we use
+//    a cautious 4,000.
+//  - Nameless Honor paid tier: ~680 jade + 4 Special Passes (EnjoyGM,
+//    HostedGG; AllThingsHow says 690).
 export const DEFAULT_INCOME = {
   dailyTraining: true, // 60 jade a day from Daily Training
   supplyPass: false, // Express Supply Pass: 90 jade a day
-  weeklyUniverse: 225, // weekly Simulated / Divergent Universe points
-  patchJade: 2400, // per patch: endgame modes (~1800) + maintenance (~600)
-  patchEventJade: 2500, // per patch: events, story, exploration (rough guess)
-  battlePass: false, // Nameless Honor paid tier: ~690 jade + 4 passes per patch
+  weeklyUniverse: 225, // weekly Divergent Universe / Currency Wars reward
+  patchJade: 3300, // per patch: endgame modes (2,700) + maintenance (600)
+  patchEventJade: 4000, // per patch: events, story, exploration, codes
+  patchEventPasses: 10, // per patch: Special Passes from login events
+  battlePass: false, // Nameless Honor paid tier: ~680 jade + 4 passes per patch
   monthlySpecialPasses: 5, // monthly shop reset (Embers exchange)
   patchLengthDays: 42, // most versions last 6 weeks
 }
 
 export const DAILY_TRAINING_JADE = 60
 export const SUPPLY_PASS_JADE = 90
-export const BATTLE_PASS_JADE = 690
+export const BATTLE_PASS_JADE = 680
 export const BATTLE_PASS_PASSES = 4
 
 // Names shown for every Warp type, including ones we don't keep pity for.
