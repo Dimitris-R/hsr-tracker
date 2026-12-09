@@ -35,7 +35,7 @@ export default function Planner() {
           <AddPlan onAdd={actions.addPlan} />
           {sorted.length === 0 ? (
             <div className="panel text-center">
-              <StarIcon className="mx-auto mb-3 h-8 w-8 text-gold/60" />
+              <StarIcon className="mx-auto mb-3 h-8 w-8 text-jade/60" />
               <p className="text-slate-300">No plans yet.</p>
               <p className="text-sm text-slate-500">Add the next character or Light Cone you are saving for.</p>
             </div>
@@ -105,7 +105,7 @@ function AddPlan({ onAdd }) {
                   setCopies(1)
                 }}
                 className={`btn ${
-                  banner === id ? 'bg-gold/15 text-gold ring-1 ring-gold/50' : 'btn-ghost'
+                  banner === id ? 'bg-jade/15 text-jade ring-1 ring-jade/50' : 'btn-ghost'
                 }`}
               >
                 {BANNERS[id].short}
@@ -136,7 +136,7 @@ function AddPlan({ onAdd }) {
                 key={n}
                 onClick={() => setCopies(n)}
                 className={`btn min-w-12 px-3 ${
-                  copies === n ? 'bg-violet/20 text-violet ring-1 ring-violet/50' : 'btn-ghost'
+                  copies === n ? 'bg-blossom/20 text-blossom ring-1 ring-blossom/50' : 'btn-ghost'
                 }`}
               >
                 {b.copyLabel(n)}
@@ -145,7 +145,7 @@ function AddPlan({ onAdd }) {
           </div>
         </div>
       </div>
-      <button className="btn-gold btn mt-5 w-full sm:w-auto">Add plan</button>
+      <button className="btn-jade btn mt-5 w-full sm:w-auto">Add plan</button>
     </form>
   )
 }
@@ -175,9 +175,9 @@ function PlanCard({ plan, data, onUpdate, onRemove }) {
     futurePulls >= worst
       ? { text: 'Guaranteed', cls: 'text-mint', bar: 'mint', note: 'Enough Warps even with the worst luck.' }
       : sim.chance >= 0.75
-        ? { text: 'Likely', cls: 'text-gold', bar: 'gold', note: 'Good odds, but not 100% safe.' }
+        ? { text: 'Likely', cls: 'text-jade', bar: 'jade', note: 'Good odds, but not 100% safe.' }
         : sim.chance >= 0.4
-          ? { text: 'Coin flip', cls: 'text-violet', bar: 'violet', note: 'Could go either way.' }
+          ? { text: 'Coin flip', cls: 'text-blossom', bar: 'blossom', note: 'Could go either way.' }
           : { text: 'Unlikely', cls: 'text-rose', bar: 'rose', note: 'You will probably need more Warps.' }
 
   const short = Math.max(0, worst - futurePulls)
@@ -247,9 +247,9 @@ function PlanCard({ plan, data, onUpdate, onRemove }) {
 
 function Mini({ label, value, highlight }) {
   return (
-    <div className={`rounded-xl p-3 ${highlight ? 'bg-gold/10 ring-1 ring-gold/30' : 'bg-white/[0.03]'}`}>
+    <div className={`rounded-xl p-3 ${highlight ? 'bg-jade/10 ring-1 ring-jade/30' : 'bg-white/[0.03]'}`}>
       <dt className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{label}</dt>
-      <dd className={`font-display text-xl font-bold tabular-nums ${highlight ? 'text-gold' : 'text-slate-100'}`}>
+      <dd className={`font-display text-xl font-bold tabular-nums ${highlight ? 'text-jade' : 'text-slate-100'}`}>
         {value}
       </dd>
     </div>
@@ -268,9 +268,9 @@ function IncomeSettings({ income, onChange }) {
         Rough free-to-play estimates. Change them to match how you play.
       </p>
 
-      <div className="mb-5 rounded-xl bg-gradient-to-br from-violet/15 to-transparent p-4 ring-1 ring-violet/20">
+      <div className="mb-5 rounded-xl bg-gradient-to-br from-blossom/15 to-transparent p-4 ring-1 ring-blossom/20">
         <div className="text-xs font-semibold tracking-wider text-slate-400 uppercase">About per month</div>
-        <div className="font-display text-3xl font-bold text-violet">~{monthPulls} Warps</div>
+        <div className="font-display text-3xl font-bold text-blossom">~{monthPulls} Warps</div>
         <div className="text-xs text-slate-400">
           {month.jade.toLocaleString()} jade + {month.specialPasses} Special Passes
         </div>

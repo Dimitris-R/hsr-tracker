@@ -71,7 +71,7 @@ export function Toggle({ checked, onChange, label, hint }) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${
-          checked ? 'bg-gold' : 'bg-space-600'
+          checked ? 'bg-jade' : 'bg-space-600'
         }`}
       >
         <span
@@ -85,16 +85,16 @@ export function Toggle({ checked, onChange, label, hint }) {
 }
 
 const BAR_COLORS = {
-  gold: 'from-gold-soft to-gold',
-  violet: 'from-[#c9c0ff] to-violet',
-  cyan: 'from-[#b8efff] to-cyan',
+  jade: 'from-jade-soft to-jade',
+  blossom: 'from-[#ffd3ec] to-blossom',
+  glow: 'from-[#fff3cf] to-glow',
   mint: 'from-[#c8ffe9] to-mint',
   rose: 'from-[#ffc2d0] to-rose',
 }
 
 // A horizontal bar showing progress from 0 to max.
 // `marker` draws a small tick, e.g. where soft pity starts.
-export function ProgressBar({ value, max, color = 'gold', marker, height = 'h-2.5' }) {
+export function ProgressBar({ value, max, color = 'jade', marker, height = 'h-2.5' }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100))
   return (
     <div className={`relative w-full overflow-hidden rounded-full bg-space-950/80 ring-1 ring-white/5 ${height}`}>
@@ -128,7 +128,7 @@ export function Stat({ label, value, sub, accent = 'text-white' }) {
 export function PageHeader({ eyebrow, title, children }) {
   return (
     <header className="mb-6 sm:mb-8">
-      <div className="text-xs font-semibold tracking-[0.25em] text-gold/80 uppercase">{eyebrow}</div>
+      <div className="text-xs font-semibold tracking-[0.25em] text-jade/80 uppercase">{eyebrow}</div>
       <h1 className="heading mt-1 text-3xl sm:text-4xl">{title}</h1>
       {children && <p className="mt-2 max-w-2xl text-slate-400">{children}</p>}
     </header>
@@ -154,18 +154,64 @@ export function PassIcon({ className = 'h-5 w-5', color = 'currentColor' }) {
   )
 }
 
-// Jade gem icon.
-export function JadeIcon({ className = 'h-5 w-5' }) {
+// Faceted gem shape (original drawing inspired by Stellar Jade's colours).
+// Drawn in a 100x100 box so it can be reused at any size.
+function GemShape({ id }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <>
       <defs>
-        <linearGradient id="jadeGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c9f6ff" />
-          <stop offset="1" stopColor="#7c8cff" />
+        <linearGradient id={`${id}-body`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#eafaff" />
+          <stop offset="0.35" stopColor="#8fd3ff" />
+          <stop offset="0.7" stopColor="#c7b8ff" />
+          <stop offset="1" stopColor="#ff9fd6" />
+        </linearGradient>
+        <linearGradient id={`${id}-edge`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe49a" />
+          <stop offset="1" stopColor="#ffffff" />
         </linearGradient>
       </defs>
-      <path d="M12 2 20 8 17 20H7L4 8Z" fill="url(#jadeGrad)" />
-      <path d="M12 2 12 20M4 8h16M7 20l5-12 5 12" stroke="#ffffff" strokeOpacity=".45" strokeWidth=".8" fill="none" />
+      {/* outer gem */}
+      <path d="M50 8 78 30 70 80 50 94 30 80 22 30Z" fill={`url(#${id}-body)`} stroke={`url(#${id}-edge)`} strokeWidth="2.5" strokeLinejoin="round" />
+      {/* facets */}
+      <path d="M50 8 50 94 M22 30 50 44 78 30 M30 80 50 44 70 80" fill="none" stroke="#ffffff" strokeOpacity=".55" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M50 8 22 30 50 44Z" fill="#ffffff" fillOpacity=".45" />
+      <path d="M50 44 70 80 78 30Z" fill="#ff9fd6" fillOpacity=".35" />
+      <path d="M50 44 30 80 50 94Z" fill="#4f7bff" fillOpacity=".25" />
+      {/* sparkle */}
+      <path d="M36 22 38 28 44 30 38 32 36 38 34 32 28 30 34 28Z" fill="#fffbe8" />
+    </>
+  )
+}
+
+// Small gem icon used next to Stellar Jade amounts.
+export function JadeIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+      <GemShape id="jade-icon" />
+    </svg>
+  )
+}
+
+// Site logo: the gem inside a circle filled with jade colours.
+export function JadeLogo({ className = 'h-10 w-10' }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient id="logo-bg" cx="30%" cy="25%" r="85%">
+          <stop offset="0" stopColor="#fff3cf" />
+          <stop offset="0.3" stopColor="#8fd3ff" />
+          <stop offset="0.7" stopColor="#b99cff" />
+          <stop offset="1" stopColor="#ff8fcf" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="48" fill="url(#logo-bg)" />
+      <circle cx="50" cy="50" r="46.5" fill="none" stroke="#ffffff" strokeOpacity=".6" strokeWidth="2" />
+      {/* soft shadow so the gem stands out from the background */}
+      <path d="M50 14 72 31 66 71 50 82 34 71 28 31Z" transform="translate(1.5 3)" fill="#2a1f66" fillOpacity=".35" />
+      <g transform="translate(11 7) scale(.78)">
+        <GemShape id="jade-logo" />
+      </g>
     </svg>
   )
 }
