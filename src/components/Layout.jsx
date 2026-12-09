@@ -1,5 +1,5 @@
 import { PAGES } from '../navigation'
-import { StarIcon } from './ui'
+import { JadeLogo } from './ui'
 
 // Little icons for each page in the navigation.
 const ICONS = {
@@ -37,9 +37,7 @@ export default function Layout({ page, onNavigate, children }) {
       <header className="sticky top-0 z-30 border-b border-white/5 bg-space-900/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <button onClick={() => onNavigate('overview')} className="group flex items-center gap-2.5">
-            <span className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold-soft via-gold to-violet shadow-lg shadow-gold/30">
-              <StarIcon className="h-5 w-5 text-space-950 transition-transform duration-500 group-hover:rotate-90" />
-            </span>
+            <JadeLogo className="h-10 w-10 drop-shadow-[0_0_12px_rgba(143,211,255,0.45)] transition-transform duration-500 group-hover:rotate-12" />
             <span className="text-left leading-tight">
               <span className="heading block text-lg">Pity Planner</span>
               <span className="block text-[10px] font-semibold tracking-[0.2em] text-slate-400 uppercase">
@@ -56,7 +54,7 @@ export default function Layout({ page, onNavigate, children }) {
                 onClick={() => onNavigate(p.id)}
                 className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                   page === p.id
-                    ? 'bg-gradient-to-b from-gold-soft to-gold text-space-950 shadow shadow-gold/30'
+                    ? 'bg-gradient-to-r from-jade via-[#c7b8ff] to-blossom text-space-950 shadow shadow-blossom/30'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -85,7 +83,7 @@ export default function Layout({ page, onNavigate, children }) {
               key={p.id}
               onClick={() => onNavigate(p.id)}
               className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition ${
-                page === p.id ? 'text-gold' : 'text-slate-400'
+                page === p.id ? 'text-jade' : 'text-slate-400'
               }`}
             >
               <NavIcon id={p.id} className="h-5 w-5" />

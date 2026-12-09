@@ -46,7 +46,7 @@ export default function Settings() {
         <section className="panel panel-glow">
           <h2 className="heading text-lg">Download backup</h2>
           <p className="mt-1 mb-4 text-sm text-slate-400">Saves everything to a small .json file.</p>
-          <button className="btn-gold btn w-full" onClick={exportData}>
+          <button className="btn-jade btn w-full" onClick={exportData}>
             Download
           </button>
         </section>

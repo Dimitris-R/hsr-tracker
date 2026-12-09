@@ -29,7 +29,7 @@ export default function Resources() {
         {/* Jade */}
         <section className="panel panel-glow lg:col-span-2">
           <div className="mb-4 flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-violet/15 ring-1 ring-violet/30">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-blossom/15 ring-1 ring-blossom/30">
               <JadeIcon className="h-6 w-6" />
             </span>
             <div>
@@ -56,7 +56,7 @@ export default function Resources() {
                   onClick={() => actions.addResource('jade', q.amount)}
                   title={q.hint}
                 >
-                  <span className="font-display text-base text-violet">{q.label}</span>
+                  <span className="font-display text-base text-blossom">{q.label}</span>
                   <span className="text-[10px] font-medium text-slate-400">{q.hint}</span>
                 </button>
               ))}
@@ -69,13 +69,13 @@ export default function Resources() {
           <Stat
             label="Limited Warps"
             value={limited}
-            accent="text-gold"
+            accent="text-jade"
             sub="Special Passes + jade. Use on Character & Light Cone banners."
           />
           <Stat
             label="Standard Warps"
             value={standard}
-            accent="text-cyan"
+            accent="text-glow"
             sub="Star Rail Passes + jade. Use on the Stellar Warp."
           />
           <div className="rounded-xl bg-space-950/50 p-3 text-xs text-slate-400">
@@ -87,8 +87,8 @@ export default function Resources() {
         {/* Passes */}
         <section className="panel">
           <div className="mb-4 flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gold/10 ring-1 ring-gold/30">
-              <PassIcon className="h-6 w-6" color="var(--color-gold)" />
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-blossom/10 ring-1 ring-blossom/30">
+              <PassIcon className="h-6 w-6" color="var(--color-blossom)" />
             </span>
             <div>
               <h2 className="heading text-xl">Star Rail Special Pass</h2>
@@ -100,8 +100,8 @@ export default function Resources() {
 
         <section className="panel">
           <div className="mb-4 flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan/10 ring-1 ring-cyan/30">
-              <PassIcon className="h-6 w-6" color="var(--color-cyan)" />
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-jade/10 ring-1 ring-jade/30">
+              <PassIcon className="h-6 w-6" color="var(--color-jade)" />
             </span>
             <div>
               <h2 className="heading text-xl">Star Rail Pass</h2>

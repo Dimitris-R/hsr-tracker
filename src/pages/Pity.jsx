@@ -3,11 +3,11 @@ import { useStore } from '../lib/store'
 import { BANNERS, FOUR_STAR_PITY } from '../lib/rules'
 import { NumberField, PageHeader, ProgressBar, StarIcon, Toggle } from '../components/ui'
 
-const ACCENT_TEXT = { gold: 'text-gold', violet: 'text-violet', cyan: 'text-cyan' }
+const ACCENT_TEXT = { jade: 'text-jade', blossom: 'text-blossom', glow: 'text-glow' }
 const ACCENT_RING = {
-  gold: 'from-gold/25',
-  violet: 'from-violet/25',
-  cyan: 'from-cyan/20',
+  jade: 'from-jade/25',
+  blossom: 'from-blossom/25',
+  glow: 'from-glow/20',
 }
 
 export default function Pity() {
@@ -86,11 +86,11 @@ function BannerCard({ banner: b, pity, actions }) {
         <div className="mt-4 rounded-xl bg-space-950/40 p-3">
           <div className="mb-1.5 flex justify-between text-xs">
             <span className="text-slate-400">4★ pity</span>
-            <span className="font-semibold text-violet tabular-nums">
+            <span className="font-semibold text-blossom tabular-nums">
               {pity.pity4} / {FOUR_STAR_PITY}
             </span>
           </div>
-          <ProgressBar value={pity.pity4} max={FOUR_STAR_PITY} color="violet" height="h-1.5" />
+          <ProgressBar value={pity.pity4} max={FOUR_STAR_PITY} color="blossom" height="h-1.5" />
         </div>
 
         {/* Standard banner selector */}
@@ -98,11 +98,11 @@ function BannerCard({ banner: b, pity, actions }) {
           <div className="mt-3 rounded-xl bg-space-950/40 p-3">
             <div className="mb-1.5 flex justify-between text-xs">
               <span className="text-slate-400">Free 5★ selector</span>
-              <span className="font-semibold text-cyan tabular-nums">
+              <span className="font-semibold text-glow tabular-nums">
                 {Math.min(pity.totalPulls, b.selectorAt)} / {b.selectorAt}
               </span>
             </div>
-            <ProgressBar value={pity.totalPulls} max={b.selectorAt} color="cyan" height="h-1.5" />
+            <ProgressBar value={pity.totalPulls} max={b.selectorAt} color="glow" height="h-1.5" />
           </div>
         )}
 
@@ -115,7 +115,7 @@ function BannerCard({ banner: b, pity, actions }) {
             +10 Warps
           </button>
         </div>
-        <button className="btn-gold btn mt-2 w-full" onClick={() => setLogging((v) => !v)}>
+        <button className="btn-jade btn mt-2 w-full" onClick={() => setLogging((v) => !v)}>
           <StarIcon className="h-4 w-4" /> I got a 5★
         </button>
 
@@ -174,7 +174,7 @@ function BannerCard({ banner: b, pity, actions }) {
 
 function StatusChip({ banner, pity }) {
   if (!banner.featuredChance) {
-    return <span className="chip border-cyan/30 bg-cyan/10 text-cyan">No 50/50</span>
+    return <span className="chip border-glow/30 bg-glow/10 text-glow">No 50/50</span>
   }
   return pity.guaranteed ? (
     <span className="chip border-mint/40 bg-mint/10 text-mint">Guaranteed</span>
@@ -189,7 +189,7 @@ function LogFiveStar({ banner, pity, onSave, onCancel }) {
   const asks5050 = banner.featuredChance && !pity.guaranteed
 
   return (
-    <div className="mt-3 space-y-3 rounded-xl border border-gold/30 bg-gold/5 p-3.5">
+    <div className="mt-3 space-y-3 rounded-xl border border-jade/30 bg-jade/5 p-3.5">
       <div>
         <label className="label" htmlFor={`name-${banner.id}`}>
           What did you get?
@@ -227,7 +227,7 @@ function LogFiveStar({ banner, pity, onSave, onCancel }) {
       )}
       <p className="text-xs text-slate-400">This counts as Warp {pity.pity5 + 1} and resets your pity to 0.</p>
       <div className="flex gap-2">
-        <button className="btn-gold btn flex-1" onClick={() => onSave({ name, wonFeatured: won })}>
+        <button className="btn-jade btn flex-1" onClick={() => onSave({ name, wonFeatured: won })}>
           Save
         </button>
         <button className="btn-ghost btn" onClick={onCancel}>
@@ -241,8 +241,8 @@ function LogFiveStar({ banner, pity, onSave, onCancel }) {
 const RESULT_STYLE = {
   won: { text: 'Won', cls: 'border-mint/40 bg-mint/10 text-mint' },
   lost: { text: 'Lost', cls: 'border-rose/40 bg-rose/10 text-rose' },
-  guaranteed: { text: 'Guaranteed', cls: 'border-gold/40 bg-gold/10 text-gold' },
-  standard: { text: 'Standard', cls: 'border-cyan/40 bg-cyan/10 text-cyan' },
+  guaranteed: { text: 'Guaranteed', cls: 'border-jade/40 bg-jade/10 text-jade' },
+  standard: { text: 'Standard', cls: 'border-glow/40 bg-glow/10 text-glow' },
 }
 
 function History({ history, onRemove }) {
@@ -260,7 +260,7 @@ function History({ history, onRemove }) {
             const style = RESULT_STYLE[h.result]
             return (
               <li key={h.id} className="flex items-center gap-3 py-3">
-                <StarIcon className="h-5 w-5 shrink-0 text-gold" />
+                <StarIcon className="h-5 w-5 shrink-0 text-jade" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold text-slate-100">{h.name}</div>
                   <div className="text-xs text-slate-400">

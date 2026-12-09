@@ -22,9 +22,9 @@ export default function Overview({ onNavigate }) {
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-space-700/80 via-space-800/70 to-space-900/80 p-6 shadow-2xl shadow-black/40 sm:p-10">
         <Orbit />
         <div className="relative max-w-xl">
-          <div className="text-xs font-semibold tracking-[0.3em] text-gold/80 uppercase">Trailblazer status</div>
+          <div className="text-xs font-semibold tracking-[0.3em] text-jade/80 uppercase">Trailblazer status</div>
           <h1 className="heading mt-2 text-4xl sm:text-5xl">
-            You have <span className="bg-gradient-to-r from-gold-soft to-gold bg-clip-text text-transparent">{limited}</span>{' '}
+            You have <span className="bg-gradient-to-r from-jade via-blossom to-glow bg-clip-text text-transparent">{limited}</span>{' '}
             limited Warps
           </h1>
           <p className="mt-3 text-slate-300">
@@ -35,7 +35,7 @@ export default function Overview({ onNavigate }) {
                 : 'Keep saving. Every 160 jade gets you one step closer.'}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <button className="btn-gold btn" onClick={() => onNavigate(isNew ? 'stash' : 'planner')}>
+            <button className="btn-jade btn" onClick={() => onNavigate(isNew ? 'stash' : 'planner')}>
               {isNew ? 'Enter your stash' : 'Open planner'}
             </button>
             <button className="btn-ghost btn" onClick={() => onNavigate('pity')}>
@@ -49,16 +49,16 @@ export default function Overview({ onNavigate }) {
       <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         <ResourceTile icon={<JadeIcon className="h-6 w-6" />} label="Stellar Jade" value={r.jade.toLocaleString()} />
         <ResourceTile
-          icon={<PassIcon className="h-6 w-6" color="var(--color-gold)" />}
+          icon={<PassIcon className="h-6 w-6" color="var(--color-blossom)" />}
           label="Special Passes"
           value={r.special}
         />
         <ResourceTile
-          icon={<PassIcon className="h-6 w-6" color="var(--color-cyan)" />}
+          icon={<PassIcon className="h-6 w-6" color="var(--color-jade)" />}
           label="Star Rail Passes"
           value={r.standard}
         />
-        <ResourceTile icon={<StarIcon className="h-5 w-5 text-cyan" />} label="Standard Warps" value={standard} />
+        <ResourceTile icon={<StarIcon className="h-5 w-5 text-glow" />} label="Standard Warps" value={standard} />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
@@ -66,7 +66,7 @@ export default function Overview({ onNavigate }) {
         <section className="panel lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="heading text-xl">Pity at a glance</h2>
-            <button className="text-sm font-semibold text-gold hover:underline" onClick={() => onNavigate('pity')}>
+            <button className="text-sm font-semibold text-jade hover:underline" onClick={() => onNavigate('pity')}>
               Details →
             </button>
           </div>
@@ -121,9 +121,9 @@ export default function Overview({ onNavigate }) {
             {data.history.slice(0, 8).map((h) => (
               <div
                 key={h.id}
-                className="min-w-36 shrink-0 rounded-xl border border-gold/20 bg-gradient-to-b from-gold/10 to-transparent p-3"
+                className="min-w-36 shrink-0 rounded-xl border border-jade/20 bg-gradient-to-b from-jade/10 to-transparent p-3"
               >
-                <StarIcon className="mb-2 h-4 w-4 text-gold" />
+                <StarIcon className="mb-2 h-4 w-4 text-jade" />
                 <div className="truncate font-semibold text-slate-100">{h.name}</div>
                 <div className="text-xs text-slate-400">Warp {h.pity}</div>
               </div>
@@ -142,7 +142,7 @@ function ResourceTile({ icon, label, value }) {
         {icon}
       </span>
       <div className="min-w-0">
-        <div className="truncate text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{label}</div>
+        <div className="text-[10px] leading-tight font-semibold tracking-wider text-slate-400 uppercase sm:text-[11px]">{label}</div>
         <div className="font-display text-2xl font-bold text-white tabular-nums">{value}</div>
       </div>
     </div>
@@ -163,47 +163,97 @@ function NextPlan({ plan, data }) {
       </div>
       <div className="heading mt-1 truncate text-2xl">{plan.name}</div>
       <div className="mt-3 text-sm text-slate-300">
-        About <span className="font-display text-lg font-bold text-gold">{future}</span> Warps by then.
+        About <span className="font-display text-lg font-bold text-jade">{future}</span> Warps by then.
       </div>
     </div>
   )
 }
 
-// Decorative planet with orbit rings, drawn in SVG (no game art).
+// Decorative "arcade planet" drawn in SVG. It is an original drawing
+// inspired by the playful, game-filled mood of Planarcadia, not game art.
 function Orbit() {
   return (
     <svg
-      className="pointer-events-none absolute -top-16 -right-24 h-[420px] w-[420px] opacity-70 sm:-right-10"
+      className="pointer-events-none absolute -top-24 -right-24 h-[280px] w-[280px] opacity-35 sm:-top-10 sm:-right-6 sm:h-[430px] sm:w-[430px] sm:opacity-90"
       viewBox="0 0 400 400"
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="planet" cx="35%" cy="35%" r="70%">
-          <stop offset="0" stopColor="#fff2c9" />
-          <stop offset=".35" stopColor="#f5c96a" />
-          <stop offset=".8" stopColor="#7b5cd6" />
-          <stop offset="1" stopColor="#2a1f66" />
+        <radialGradient id="planet" cx="34%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#fff6da" />
+          <stop offset=".25" stopColor="#ffc6e6" />
+          <stop offset=".6" stopColor="#9fb8ff" />
+          <stop offset="1" stopColor="#2c3a9a" />
         </radialGradient>
-        <linearGradient id="ring" x1="0" x2="1">
-          <stop offset="0" stopColor="#9b8cff" stopOpacity="0" />
-          <stop offset=".5" stopColor="#ffe7a8" stopOpacity=".8" />
-          <stop offset="1" stopColor="#66d9ff" stopOpacity="0" />
+        <linearGradient id="band" x1="0" x2="1">
+          <stop offset="0" stopColor="#ff9fd6" stopOpacity="0" />
+          <stop offset=".5" stopColor="#ffffff" stopOpacity=".55" />
+          <stop offset="1" stopColor="#8fd3ff" stopOpacity="0" />
         </linearGradient>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset=".55" stopColor="#ff9fd6" stopOpacity=".35" />
+          <stop offset="1" stopColor="#8fd3ff" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="planetClip">
+          <circle cx="200" cy="200" r="70" />
+        </clipPath>
       </defs>
-      <g transform="rotate(-18 200 200)">
-        <ellipse cx="200" cy="200" rx="185" ry="52" fill="none" stroke="url(#ring)" strokeWidth="1.2" />
-        <ellipse cx="200" cy="200" rx="150" ry="40" fill="none" stroke="#9b8cff" strokeOpacity=".25" />
+
+      {/* soft glow behind the planet */}
+      <circle cx="200" cy="200" r="120" fill="url(#halo)" />
+
+      {/* back half of the light ring */}
+      <g transform="rotate(-16 200 200)">
+        <path d="M18 200 A182 48 0 0 1 382 200" fill="none" stroke="#ffe49a" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.1 14" />
+        <path d="M45 200 A155 38 0 0 1 355 200" fill="none" stroke="#8fd3ff" strokeOpacity=".35" strokeWidth="1.2" />
       </g>
-      <circle cx="200" cy="200" r="62" fill="url(#planet)" />
-      <circle cx="200" cy="200" r="62" fill="none" stroke="#fff" strokeOpacity=".15" />
-      <g transform="rotate(-18 200 200)">
-        <path d="M15 200 A185 52 0 0 0 385 200" fill="none" stroke="url(#ring)" strokeWidth="2" />
+
+      {/* planet body with swirling bands */}
+      <circle cx="200" cy="200" r="70" fill="url(#planet)" />
+      <g clipPath="url(#planetClip)" fill="none" strokeLinecap="round">
+        <path d="M120 180 C160 160 220 200 285 170" stroke="url(#band)" strokeWidth="9" />
+        <path d="M120 215 C170 235 230 195 285 222" stroke="#ff9fd6" strokeOpacity=".35" strokeWidth="6" />
+        <path d="M130 245 C175 258 225 240 280 252" stroke="#ffffff" strokeOpacity=".25" strokeWidth="4" />
+        {/* checkered "game board" patch */}
+        <g transform="translate(222 150) rotate(18)" fill="#ffffff" fillOpacity=".22">
+          <rect x="0" y="0" width="8" height="8" />
+          <rect x="16" y="0" width="8" height="8" />
+          <rect x="8" y="8" width="8" height="8" />
+          <rect x="24" y="8" width="8" height="8" />
+          <rect x="0" y="16" width="8" height="8" />
+          <rect x="16" y="16" width="8" height="8" />
+        </g>
       </g>
-      <circle cx="340" cy="120" r="4" fill="#66d9ff">
-        <animate attributeName="opacity" values=".3;1;.3" dur="4s" repeatCount="indefinite" />
-      </circle>
-      <circle cx="70" cy="300" r="2.5" fill="#ffe7a8">
-        <animate attributeName="opacity" values="1;.3;1" dur="5s" repeatCount="indefinite" />
+      <circle cx="200" cy="200" r="70" fill="none" stroke="#ffffff" strokeOpacity=".3" />
+
+      {/* front half of the light ring: dotted like arcade marquee lights */}
+      <g transform="rotate(-16 200 200)">
+        <path d="M18 200 A182 48 0 0 0 382 200" fill="none" stroke="#ffe49a" strokeWidth="4" strokeLinecap="round" strokeDasharray="0.1 14">
+          <animate attributeName="stroke-dashoffset" from="0" to="-28" dur="3s" repeatCount="indefinite" />
+        </path>
+        <path d="M45 200 A155 38 0 0 0 355 200" fill="none" stroke="#ff9fd6" strokeOpacity=".7" strokeWidth="1.5" />
+      </g>
+
+      {/* little dice moon */}
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -8; 0 0" dur="6s" repeatCount="indefinite" />
+        <g transform="translate(318 96) rotate(14)">
+        <rect x="-13" y="-13" width="26" height="26" rx="6" fill="#ffffff" fillOpacity=".92" />
+        <circle cx="-5" cy="-5" r="2.6" fill="#ff8fcf" />
+        <circle cx="0" cy="0" r="2.6" fill="#8fd3ff" />
+        <circle cx="5" cy="5" r="2.6" fill="#ff8fcf" />
+        </g>
+      </g>
+
+      {/* sparkles */}
+      <path d="M86 300 89 309 98 312 89 315 86 324 83 315 74 312 83 309Z" fill="#ffe49a">
+        <animate attributeName="opacity" values="1;.3;1" dur="4s" repeatCount="indefinite" />
+      </path>
+      <path d="M300 300 302 306 308 308 302 310 300 316 298 310 292 308 298 306Z" fill="#8fd3ff">
+        <animate attributeName="opacity" values=".3;1;.3" dur="5s" repeatCount="indefinite" />
+      </path>
+      <circle cx="110" cy="92" r="3" fill="#ff9fd6">
+        <animate attributeName="opacity" values=".4;1;.4" dur="3.5s" repeatCount="indefinite" />
       </circle>
     </svg>
   )

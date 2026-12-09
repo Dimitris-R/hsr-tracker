@@ -26,7 +26,7 @@ export const BANNERS = {
     featuredChance: 0.5,
     featuredLabel: '50/50',
     pass: 'special',
-    accent: 'gold',
+    accent: 'jade',
     copyLabel: (n) => `E${n - 1}`,
     maxCopies: 7,
   },
@@ -41,7 +41,7 @@ export const BANNERS = {
     featuredChance: 0.75,
     featuredLabel: '75/25',
     pass: 'special',
-    accent: 'violet',
+    accent: 'blossom',
     copyLabel: (n) => `S${n}`,
     maxCopies: 5,
   },
@@ -56,7 +56,7 @@ export const BANNERS = {
     featuredChance: null, // no 50/50 on the standard banner
     featuredLabel: null,
     pass: 'standard',
-    accent: 'cyan',
+    accent: 'glow',
     selectorAt: 300, // free 5★ character of your choice after 300 pulls
   },
 }
