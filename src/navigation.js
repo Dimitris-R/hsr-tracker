@@ -6,6 +6,7 @@ export const PAGES = [
   { id: 'stash', label: 'Stash' },
   { id: 'pity', label: 'Pity' },
   { id: 'planner', label: 'Planner' },
+  { id: 'card', label: 'Card' },
   { id: 'import', label: 'Import' },
   { id: 'settings', label: 'Data' },
 ]

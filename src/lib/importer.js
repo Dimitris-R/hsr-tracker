@@ -231,6 +231,8 @@ export function analyseWarps(results, current) {
           result,
           date: toIso(w.time),
           imported: true,
+          // Which banner run it came from (used by the luck card).
+          ...(w.gacha_id ? { gachaId: String(w.gacha_id) } : {}),
           ...(forced && pool ? { override: true } : {}),
         })
         p5 = 0
