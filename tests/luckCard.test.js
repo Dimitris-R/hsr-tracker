@@ -68,6 +68,42 @@ test('standard banner uses the last 3 5★', () => {
   assert.equal(s.recent.avg, (60 + 30 + 75) / 3)
 })
 
+test('different banners in the same patch are never merged', () => {
+  // No banner ids (older import), all in 4.7 phase 1.
+  const runs = (list) =>
+    cardStats(cardDataFromHistory(list)).banners.character.recent.runs?.map((r) => `${r.label}×${r.count}`) ?? null
+  const extra = five('character', 'Seele', 40, 'won', '2026-06-01')
+  const history = [
+    extra,
+    five('character', 'Aeon ★ Aha', 60, 'won', '2026-11-12'),
+    five('character', 'Acheron', 50, 'won', '2026-11-20'), // rerun banner, same phase
+  ]
+  assert.deepEqual(runs(history), ['Seele×1', 'Aeon ★ Aha×1', 'Acheron×1'])
+
+  // The same unit twice in one phase is one banner, ×2.
+  const twice = [extra, five('character', 'Pearl', 70, 'won', '2026-10-05'), five('character', 'Aeon ★ Aha', 60, 'won', '2026-11-12'), five('character', 'Aeon ★ Aha', 30, 'won', '2026-11-27')]
+  assert.deepEqual(runs(twice), ['Seele×1', 'Pearl×1', 'Aeon ★ Aha×2'])
+
+  // A lost 50/50 joins the guaranteed pull that follows it.
+  const loss = [extra, five('character', 'Pearl', 70, 'won', '2026-10-05'), five('character', 'Welt', 80, 'lost', '2026-11-12'), five('character', 'Aeon ★ Aha', 20, 'guaranteed', '2026-11-15')]
+  assert.equal(runs(loss).at(-1), 'Aeon ★ Aha×2')
+
+  // A lost 50/50 followed by a WON pull on another unit stays apart.
+  const apart = [five('character', 'Pearl', 70, 'won', '2026-10-05'), five('character', 'Welt', 80, 'lost', '2026-11-12'), five('character', 'Acheron', 20, 'won', '2026-11-15')]
+  assert.deepEqual(runs(apart), ['Pearl×1', 'Welt (lost 50/50)×1', 'Acheron×1'])
+})
+
+test('light cone banners in the same patch are kept apart too', () => {
+  const list = [
+    five('lightcone', 'Along the Passing Shore', 50, 'won', '2026-12-03'),
+    five('lightcone', 'Brighter Than the Sun', 40, 'won', '2026-12-05'),
+    five('lightcone', 'Before Dawn', 30, 'won', '2026-12-08'),
+  ]
+  const lc = cardStats(cardDataFromHistory(list)).banners.lightcone
+  assert.equal(lc.recent.kind, 'banners')
+  assert.deepEqual(lc.recent.runs.map((r) => r.count), [1, 1, 1])
+})
+
 test('5★ without a banner id are grouped by 3-week phase', () => {
   const a = bannerRunKey({ date: '2026-11-12T00:00:00Z' })
   const b = bannerRunKey({ date: '2026-12-01T00:00:00Z' })

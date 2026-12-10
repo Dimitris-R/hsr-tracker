@@ -33,6 +33,25 @@ export function bannerRunKey(entry) {
   return `p${phaseIndex(entry.date)}`
 }
 
+// Give each 5★ (oldest first, one banner type) the banner run it
+// belongs to. Several event banners run in the same phase (a new unit
+// plus reruns), so a run is also tied to its featured unit:
+//  - a won or guaranteed 5★ IS the featured unit of its banner
+//  - a lost 5★ joins the guaranteed 5★ that follows it on the same
+//    banner (or phase), since that is the banner it was lost on;
+//    with no such pull it stays a run of its own.
+// So two 5★ only share a run when they are the same unit (or a loss
+// and the guarantee it led to).
+export function assignRuns(entries) {
+  return entries.map((e, i) => {
+    const base = bannerRunKey(e)
+    if (e.result !== 'lost') return `${base}|${e.name}`
+    const next = entries[i + 1]
+    if (next && next.result === 'guaranteed' && bannerRunKey(next) === base) return `${base}|${next.name}`
+    return `${base}|lost#${i}`
+  })
+}
+
 // ---------- Expected average pity (for the "luck" verdict) ----------
 // Worked out exactly from the same 5★ rates the Planner uses.
 const expectedCache = {}
@@ -97,7 +116,9 @@ export function bannerStats(bannerId, entries) {
         // viewer can see how long ago that banner ran.
         runs: last.map((r) => ({
           // Name the run after its featured 5★, not one that lost the 50/50.
-          label: (r.pulls.find((p) => p.result !== 'lost') ?? r.pulls[0]).name,
+          label: r.pulls.some((p) => p.result !== 'lost')
+            ? r.pulls.find((p) => p.result !== 'lost').name
+            : `${r.pulls[0].name} (lost 50/50)`,
           count: r.pulls.length,
           from: r.pulls[0].date ?? null,
           to: r.pulls[r.pulls.length - 1].date ?? null,
@@ -169,15 +190,17 @@ export function daysBetween(a, b) {
 export function cardDataFromHistory(history, name = '', importedAt = null) {
   const banners = {}
   for (const id of CARD_BANNERS) {
-    banners[id] = history
+    const list = history
       .filter((h) => h.banner === id && Number(h.pity) > 0)
       .sort((a, b) => a.date.localeCompare(b.date))
+    const runs = assignRuns(list)
+    banners[id] = list
       .map((h, i) => ({
         name: h.name,
         pity: Number(h.pity),
         result: h.result,
         date: dayOf(h.date),
-        run: bannerRunKey(h),
+        run: runs[i],
         order: i,
       }))
   }
