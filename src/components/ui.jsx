@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import jadeUrl from '../assets/icons/stellar-jade.png'
 import specialPassUrl from '../assets/icons/special-pass.png'
 import standardPassUrl from '../assets/icons/standard-pass.png'
@@ -138,6 +139,55 @@ export function PageHeader({ eyebrow, title, children }) {
       <h1 className="heading mt-1 text-3xl sm:text-4xl">{title}</h1>
       {children && <p className="mt-2 max-w-2xl text-slate-400">{children}</p>}
     </header>
+  )
+}
+
+// A small "are you sure?" box over the page.
+// Escape or clicking outside counts as Cancel.
+export function ConfirmDialog({ title, message, confirmLabel = 'Leave', cancelLabel = 'Stay', onConfirm, onCancel }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onCancel()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onCancel])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-space-950/70 p-4 backdrop-blur-sm"
+      onClick={onCancel}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-message"
+        className="panel panel-glow fade-in w-full max-w-md"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-glow/15 text-lg text-glow ring-1 ring-glow/40">
+            !
+          </span>
+          <div>
+            <h2 id="confirm-title" className="heading text-lg">
+              {title}
+            </h2>
+            <p id="confirm-message" className="mt-1 text-sm text-slate-300">
+              {message}
+            </p>
+          </div>
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <button className="btn-danger btn" onClick={onConfirm}>
+            {confirmLabel}
+          </button>
+          {/* autoFocus: Enter keeps you on the page, the safe choice */}
+          <button className="btn-jade btn" onClick={onCancel} autoFocus>
+            {cancelLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 

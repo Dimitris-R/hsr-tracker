@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { GACHA_TYPES, bannerLabel } from '../lib/rules'
 import { analyseWarps, fetchAllWarps, parseWarpLink } from '../lib/importer'
@@ -12,7 +12,20 @@ function scriptCommand() {
   return `iwr -useb ${base} | iex`
 }
 
-export default function Import({ onNavigate }) {
+// Warnings shown if you try to leave the page at the wrong moment.
+const LEAVE_WARNINGS = {
+  loading: {
+    title: 'Your import is still running',
+    message:
+      'Leaving this page stops the import, and you will have to paste your Warp link and start again. Leave anyway?',
+  },
+  review: {
+    title: "Your import isn't saved yet",
+    message: 'Your Warps were downloaded but not saved. Leaving now throws them away. Leave anyway?',
+  },
+}
+
+export default function Import({ onNavigate, onLeaveGuard }) {
   const { data, actions } = useStore()
   const [linkText, setLinkText] = useState('')
   const [status, setStatus] = useState('idle') // idle | loading | review | done | error
@@ -22,6 +35,20 @@ export default function Import({ onNavigate }) {
   const [removeManual, setRemoveManual] = useState(true)
   const [copied, setCopied] = useState(false)
   const abortRef = useRef(null)
+
+  // Ask before leaving while an import runs or waits to be saved.
+  useEffect(() => {
+    onLeaveGuard?.(LEAVE_WARNINGS[status] ?? null)
+  }, [status, onLeaveGuard])
+
+  // If you leave anyway, stop asking HoYoverse for more pages.
+  useEffect(
+    () => () => {
+      abortRef.current?.abort()
+      onLeaveGuard?.(null)
+    },
+    [onLeaveGuard],
+  )
 
   const command = scriptCommand()
 
