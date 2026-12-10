@@ -15,6 +15,9 @@ const ICONS = {
   planner: (
     <path d="M4 6h16v14H4Z M4 10h16 M8 3v5 M16 3v5 M8 14h3 M8 17h6" />
   ),
+  card: (
+    <path d="M4 5h16v14H4Z M12 8.5l1.1 2.4 2.4 1.1-2.4 1.1L12 15.5l-1.1-2.4L8.5 12l2.4-1.1Z" />
+  ),
   import: (
     <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
   ),
@@ -80,7 +83,7 @@ export default function Layout({ page, onNavigate, children }) {
 
       {/* Phone navigation, stuck to the bottom of the screen */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-space-900/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-6">
+        <div className="mx-auto grid max-w-lg grid-cols-7">
           {PAGES.map((p) => (
             <button
               key={p.id}

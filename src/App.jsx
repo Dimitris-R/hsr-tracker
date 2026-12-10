@@ -6,6 +6,8 @@ import Pity from './pages/Pity'
 import Planner from './pages/Planner'
 import Settings from './pages/Settings'
 import Import from './pages/Import'
+import Card from './pages/Card'
+import SharedCard from './pages/SharedCard'
 import { PAGES } from './navigation'
 
 // Which component to show for each page id (see navigation.js).
@@ -14,12 +16,16 @@ const COMPONENTS = {
   stash: Resources,
   pity: Pity,
   planner: Planner,
+  card: Card,
   import: Import,
+  shared: SharedCard, // someone else's card, opened from a share link
   settings: Settings,
 }
 
 function pageFromHash() {
   const id = window.location.hash.replace('#', '')
+  // A shared luck card link looks like  .../#card=<code>
+  if (id.startsWith('card=')) return 'shared'
   return PAGES.some((p) => p.id === id) ? id : 'overview'
 }
 
