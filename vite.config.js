@@ -19,9 +19,16 @@ function localApi() {
   }
 }
 
+// Let ngrok tunnels reach the dev / preview server. ngrok gives a new
+// address each time (e.g. wiry-sandworm-hush.ngrok-free.dev); a leading
+// "." allows every subdomain, so no edit is needed when it changes.
+const NGROK_HOSTS = ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.app', '.ngrok.dev', '.ngrok.io']
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), localApi()],
+  server: { allowedHosts: NGROK_HOSTS },
+  preview: { allowedHosts: NGROK_HOSTS },
   // './' makes the built site work from any folder,
   // which is what GitHub Pages needs.
   base: './',
