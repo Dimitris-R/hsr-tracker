@@ -22,7 +22,7 @@
 // ---------------------------------------------------------------
 
 // The day this list was last checked against official announcements.
-export const BANNERS_CHECKED_ON = '2026-12-09'
+export const BANNERS_CHECKED_ON = '2026-12-16'
 
 export const UPCOMING_BANNERS = [
   // ----- Version 4.7 (Nov 11 – Dec 22, 2026) -----
@@ -35,11 +35,18 @@ export const UPCOMING_BANNERS = [
   { name: 'Brighter Than the Sun', banner: 'lightcone', version: '4.7', phase: 2, start: '2026-12-02', end: '2026-12-22', status: 'announced', rerun: true },
   { name: 'Before Dawn', banner: 'lightcone', version: '4.7', phase: 2, start: '2026-12-02', end: '2026-12-22', status: 'announced', rerun: true },
 
-  // ----- Version 4.8 (expected from Dec 23, 2026) -----
-  // Zenless Zone Zero collaboration, revealed in official drip marketing.
-  // Phase dates are the usual schedule until the 4.8 banners are announced.
-  { name: 'Ellen Joe', banner: 'character', version: '4.8', phase: 1, start: '2026-12-23', end: '2027-01-13', status: 'revealed', rerun: false, note: 'Collab character. Banner type and dates not announced yet.' },
-  { name: 'Astra Yao', banner: 'character', version: '4.8', phase: 2, start: '2027-01-13', end: '2027-02-02', status: 'revealed', rerun: false, note: 'Collab character. Some reports say she may be free, not confirmed.' },
+  // ----- Version 4.8 (Dec 23, 2026 – Feb 1, 2027) -----
+  // Zenless Zone Zero collaboration on normal Event Warps (shared pity).
+  // Line-up confirmed in the official 4.8 Special Program. Dates are from
+  // the program coverage; the in-game Event Warp notice comes on Dec 23.
+  { name: 'Ellen Joe', banner: 'character', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-02-01', status: 'revealed', rerun: false, note: 'Runs the whole version. Exact end date confirmed when the banner opens.' },
+  { name: 'Astra Yao', banner: 'character', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-02-01', status: 'revealed', rerun: false, note: 'Free copy for logging in during 4.8 (claim until end of 5.0). The banner is for extra copies.' },
+  { name: 'No Shifts on Rainy Days', banner: 'lightcone', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-02-01', status: 'revealed', rerun: false, note: "Ellen Joe's signature Light Cone." },
+  { name: 'Shine Bright Like Her', banner: 'lightcone', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-02-01', status: 'revealed', rerun: false, note: "Astra Yao's signature Light Cone." },
+  { name: 'Robin • Summeretto', banner: 'character', version: '4.8', phase: 1, start: '2026-12-23', end: '2027-01-13', status: 'revealed', rerun: true },
+  { name: 'Rise and Sing', banner: 'lightcone', version: '4.8', phase: 1, start: '2026-12-23', end: '2027-01-13', status: 'revealed', rerun: true },
+  { name: 'Aventurine • Waveflair', banner: 'character', version: '4.8', phase: 2, start: '2027-01-13', end: '2027-02-01', status: 'revealed', rerun: true },
+  { name: 'Summer Rides the Surf', banner: 'lightcone', version: '4.8', phase: 2, start: '2027-01-13', end: '2027-02-01', status: 'revealed', rerun: true },
 ]
 
 // Banners you can still plan for (not ended yet), soonest first.
