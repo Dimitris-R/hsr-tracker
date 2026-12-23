@@ -22,7 +22,7 @@
 // ---------------------------------------------------------------
 
 // The day this list was last checked against official announcements.
-export const BANNERS_CHECKED_ON = '2026-12-09'
+export const BANNERS_CHECKED_ON = '2026-12-23'
 
 export const UPCOMING_BANNERS = [
   // ----- Version 4.7 (Nov 11 – Dec 22, 2026) -----
@@ -35,11 +35,24 @@ export const UPCOMING_BANNERS = [
   { name: 'Brighter Than the Sun', banner: 'lightcone', version: '4.7', phase: 2, start: '2026-12-02', end: '2026-12-22', status: 'announced', rerun: true },
   { name: 'Before Dawn', banner: 'lightcone', version: '4.7', phase: 2, start: '2026-12-02', end: '2026-12-22', status: 'announced', rerun: true },
 
-  // ----- Version 4.8 (expected from Dec 23, 2026) -----
-  // Zenless Zone Zero collaboration, revealed in official drip marketing.
-  // Phase dates are the usual schedule until the 4.8 banners are announced.
-  { name: 'Ellen Joe', banner: 'character', version: '4.8', phase: 1, start: '2026-12-23', end: '2027-01-13', status: 'revealed', rerun: false, note: 'Collab character. Banner type and dates not announced yet.' },
-  { name: 'Astra Yao', banner: 'character', version: '4.8', phase: 2, start: '2027-01-13', end: '2027-02-02', status: 'revealed', rerun: false, note: 'Collab character. Some reports say she may be free, not confirmed.' },
+  // ----- Version 4.8 (Dec 23, 2026 – Jan 31, 2027) -----
+  // Zenless Zone Zero collaboration on normal Event Warps. The last banners
+  // close Feb 1 at 03:59 (UTC+8). That is Jan 31 on the Europe and America
+  // servers, so Jan 31 is the last day that is safe to plan for everywhere.
+  { name: 'Ellen', banner: 'character', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-01-31', status: 'announced', rerun: false, note: 'Ends Feb 1 at 03:59 (UTC+8), which is still Jan 31 in Europe and America.' },
+  { name: 'Astra Yao', banner: 'character', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-01-31', status: 'announced', rerun: false, note: 'One free copy for logging in before 5.0 ends. The banner is for extra copies. Ends Feb 1 at 03:59 (UTC+8), which is still Jan 31 in Europe and America.' },
+  { name: 'No Shifts on Rainy Days', banner: 'lightcone', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-01-31', status: 'announced', rerun: false, note: "Ellen's signature Light Cone. Ends Feb 1 at 03:59 (UTC+8), which is still Jan 31 in Europe and America." },
+  { name: 'Shine Bright Like Her', banner: 'lightcone', version: '4.8', phase: 'both', start: '2026-12-23', end: '2027-01-31', status: 'announced', rerun: false, note: "Astra Yao's signature Light Cone. Ends Feb 1 at 03:59 (UTC+8), which is still Jan 31 in Europe and America." },
+  { name: 'Robin • Summeretto', banner: 'character', version: '4.8', phase: 1, start: '2026-12-23', end: '2027-01-13', status: 'announced', rerun: true },
+  { name: 'Rise and Sing', banner: 'lightcone', version: '4.8', phase: 1, start: '2026-12-23', end: '2027-01-13', status: 'announced', rerun: true },
+  { name: 'Aventurine • Waveflair', banner: 'character', version: '4.8', phase: 2, start: '2027-01-13', end: '2027-01-31', status: 'announced', rerun: true, note: 'Ends Feb 1 at 03:59 (UTC+8), which is still Jan 31 in Europe and America.' },
+  { name: 'Summer Rides the Surf', banner: 'lightcone', version: '4.8', phase: 2, start: '2027-01-13', end: '2027-01-31', status: 'announced', rerun: true, note: 'Ends Feb 1 at 03:59 (UTC+8), which is still Jan 31 in Europe and America.' },
+
+  // ----- Version 5.0 (expected from Feb 1, 2027) -----
+  // Shown in the official 5.0 character preview. Phases are not announced, so
+  // both use the phase 1 estimate (the earlier date) until they are.
+  { name: 'Firefly • Afterflare', banner: 'character', version: '5.0', phase: 1, start: '2027-02-01', end: '2027-02-22', status: 'revealed', rerun: false, note: 'Officially revealed for 5.0. Phase and dates are an estimate.' },
+  { name: 'Hearthlorn', banner: 'character', version: '5.0', phase: 1, start: '2027-02-01', end: '2027-02-22', status: 'revealed', rerun: false, note: 'Officially revealed for 5.0. Phase and dates are an estimate.' },
 ]
 
 // Banners you can still plan for (not ended yet), soonest first.
